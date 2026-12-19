@@ -1,0 +1,3119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>opencode-search-plugin — Visual Configurator (v4.8.0)</title>
+  <style>
+    /* =====================================================================
+       SWISS INTERNATIONAL STYLE × CLAUDE CODE DESIGN SYSTEM
+       Strict 0px border-radius, 1px hairline grid rules, warm parchment light
+       & deep charcoal dark palette, terracotta (#D97757) primary accent.
+       ===================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg-canvas: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EFE8;
+      --bg-hover: #ECE6DC;
+      --bg-code: #F6F3EE;
+      --border-hairline: #E0D9CE;
+      --border-strong: #1A1918;
+      --text-primary: #1A1918;
+      --text-secondary: #5F5950;
+      --text-tertiary: #8C8479;
+      --accent: #D97757;
+      --accent-hover: #C25E3E;
+      --accent-subtle: #F8E8E2;
+      --accent-ink: #FFFFFF;
+      --ok: #266A4A;
+      --ok-bg: #E7F3EC;
+      --warn: #A35A0A;
+      --warn-bg: #FBF0DF;
+      --err: #B43225;
+      --err-bg: #FCE9E7;
+      --info: #2C5C84;
+      --info-bg: #E9F1F7;
+      --syn-key: #9D4A2E;
+      --syn-str: #266A4A;
+      --syn-num: #2C5C84;
+      --syn-bool: #8B4173;
+      --syn-cmt: #8C8479;
+      --shadow-none: none;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #191817;
+      --bg-surface: #21201E;
+      --bg-subtle: #2A2826;
+      --bg-hover: #33302D;
+      --bg-code: #141312;
+      --border-hairline: #36332F;
+      --border-strong: #E6E1D8;
+      --text-primary: #F3EFE8;
+      --text-secondary: #ABA499;
+      --text-tertiary: #787168;
+      --accent: #D97757;
+      --accent-hover: #E6896A;
+      --accent-subtle: #3B251D;
+      --accent-ink: #191817;
+      --ok: #58B986;
+      --ok-bg: #1B3026;
+      --warn: #E8A849;
+      --warn-bg: #352713;
+      --err: #EC6A5B;
+      --err-bg: #381C19;
+      --info: #6CA9DC;
+      --info-bg: #192938;
+      --syn-key: #E89678;
+      --syn-str: #6EC896;
+      --syn-num: #7CB4E3;
+      --syn-bool: #D992C2;
+      --syn-cmt: #787168;
+      --shadow-none: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    code, pre, .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Header / Swiss Masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-strong);
+      width: 100%;
+    }
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      max-width: 1680px;
+      margin: 0 auto;
+      min-height: 56px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-meta {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-left: 1px solid var(--border-hairline);
+      padding-left: 10px;
+      white-space: nowrap;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--text-secondary);
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-strong {
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      border-color: var(--text-primary);
+    }
+    .btn-strong:hover {
+      opacity: 0.88;
+      background: var(--text-primary);
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: transparent;
+    }
+    .btn.active {
+      background: var(--accent-subtle);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Mobile View Switcher */
+    .mobile-switch {
+      display: none;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+    }
+    .mobile-switch button {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .mobile-switch button.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    /* Preset Strip */
+    .preset-strip {
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+    .preset-strip-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .preset-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-tertiary);
+    }
+    .kpi-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 11px;
+    }
+    .kpi-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-num {
+      font-weight: 700;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+    }
+
+    /* Main Workspace Split Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+      max-width: 1680px;
+      margin: 0 auto;
+      min-height: calc(100vh - 102px);
+    }
+    .pane-left {
+      border-right: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      padding-bottom: 64px;
+    }
+    .pane-right {
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 99px;
+      height: calc(100vh - 99px);
+      overflow: hidden;
+    }
+
+    /* Section Block (Swiss Numbered Grid) */
+    .section {
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 20px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .section-idx {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+    .section-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 3px 0 0 0;
+    }
+
+    /* Form Controls */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .field.span-2 {
+      grid-column: span 2;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .field label .var-name {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 120ms ease;
+    }
+    .input.mono, .select.mono, .textarea.mono {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+    .input.is-error, .select.is-error {
+      border-color: var(--err);
+      background: var(--err-bg);
+    }
+    .input.is-warn, .select.is-warn {
+      border-color: var(--warn);
+    }
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      line-height: 1.35;
+    }
+    .field-msg {
+      font-size: 11px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+    .field-msg.err { color: var(--err); }
+    .field-msg.warn { color: var(--warn); }
+    .field-msg.ok { color: var(--ok); }
+
+    /* Segmented Radio Cards */
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .radio-card {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .radio-card:hover {
+      border-color: var(--text-secondary);
+      background: var(--bg-subtle);
+    }
+    .radio-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-subtle);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .radio-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .radio-dot {
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--text-tertiary);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .radio-card.selected .radio-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .radio-card-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* Callout Banners */
+    .callout {
+      border: 1px solid var(--border-hairline);
+      border-left: 3px solid var(--border-strong);
+      padding: 9px 12px;
+      font-size: 12px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .callout.err { border-color: var(--err); border-left-color: var(--err); background: var(--err-bg); color: var(--err); }
+    .callout.warn { border-color: var(--warn); border-left-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .callout.info { border-color: var(--info); border-left-color: var(--info); background: var(--info-bg); color: var(--info); }
+    .callout.ok { border-color: var(--ok); border-left-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+
+    /* Tags / Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .badge.free { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .badge.key { background: var(--bg-subtle); border-color: var(--border-hairline); color: var(--text-secondary); }
+    .badge.exp { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .badge.err { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+    .badge.accent { background: var(--accent-subtle); border-color: var(--accent); color: var(--accent); }
+    .badge.active-state { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .badge.excluded-state { background: var(--bg-subtle); border-color: var(--border-hairline); color: var(--text-tertiary); text-decoration: line-through; }
+
+    /* Filter Toolbar for Providers */
+    .provider-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
+    }
+    .search-box .input {
+      padding-left: 30px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      pointer-events: none;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Provider List Rows */
+    .provider-list {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+    .provider-row {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .provider-row:last-child {
+      border-bottom: none;
+    }
+    .provider-row-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      transition: background 100ms ease;
+    }
+    .provider-row-head:hover {
+      background: var(--bg-subtle);
+    }
+    .provider-row.is-expanded .provider-row-head {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .provider-row.is-excluded .provider-name {
+      color: var(--text-tertiary);
+    }
+    .provider-row.is-conflict .provider-row-head {
+      background: var(--warn-bg);
+    }
+    .provider-main {
+      min-width: 0;
+      cursor: pointer;
+    }
+    .provider-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .provider-name {
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .provider-id {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .provider-note {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .provider-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .chk-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      padding: 3px 6px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+    .chk-wrap input {
+      accent-color: var(--accent);
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .chk-wrap.chk-enable.checked {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .chk-wrap.chk-disable.checked {
+      border-color: var(--err);
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    /* Expanded Provider Config Body */
+    .provider-body {
+      padding: 14px 16px 16px 16px;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .provider-body-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      user-select: none;
+    }
+    .toggle-track {
+      width: 32px;
+      height: 18px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      position: relative;
+      transition: background 120ms ease;
+      flex-shrink: 0;
+    }
+    .toggle-thumb {
+      width: 12px;
+      height: 12px;
+      background: var(--text-primary);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 120ms ease;
+    }
+    .toggle-switch.on .toggle-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .toggle-switch.on .toggle-thumb {
+      background: var(--accent-ink);
+      transform: translateX(14px);
+    }
+
+    /* Input with suffix/button */
+    .input-group {
+      display: flex;
+      align-items: stretch;
+    }
+    .input-group .input {
+      border-right: none;
+    }
+    .input-group .btn {
+      flex-shrink: 0;
+      border-left: 1px solid var(--border-hairline);
+    }
+
+    /* Right Output Panel */
+    .output-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      overflow-x: auto;
+    }
+    .output-tab {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 2px solid transparent;
+      padding: 11px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 100ms ease, color 100ms ease;
+    }
+    .output-tab:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+    .output-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+    .output-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 11.5px;
+    }
+    .output-opts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+    .inline-check input {
+      accent-color: var(--accent);
+      margin: 0;
+    }
+    .repo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      background: var(--accent-subtle);
+      padding: 2px 7px;
+      white-space: nowrap;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .repo-link:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+    }
+    .seg-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border-hairline);
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .code-scroll {
+      flex: 1;
+      overflow: auto;
+      background: var(--bg-code);
+      padding: 16px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .oc-split-env {
+      margin-top: 16px;
+      border-top: 1px solid var(--border-strong);
+      padding-top: 14px;
+    }
+    .oc-split-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .oc-env-box {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 12px;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+    .code-pre {
+      margin: 0;
+      white-space: pre;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-primary);
+    }
+    .syn-key { color: var(--syn-key); }
+    .syn-str { color: var(--syn-str); }
+    .syn-num { color: var(--syn-num); }
+    .syn-bool { color: var(--syn-bool); font-weight: 600; }
+    .syn-cmt { color: var(--syn-cmt); font-style: italic; }
+
+    /* Validation Footer inside Right Panel */
+    .validation-dock {
+      border-top: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 10px 14px;
+    }
+    .validation-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .val-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .val-item {
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-left: 3px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.35;
+    }
+    .val-item.err { border-left-color: var(--err); background: var(--err-bg); color: var(--err); }
+    .val-item.warn { border-left-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .val-item.ok { border-left-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+    .active-pool-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 19, 18, 0.55);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+    }
+    .swatch {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+    }
+    .swatch-color {
+      height: 36px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .swatch-meta {
+      padding: 6px 8px;
+      font-size: 10.5px;
+      line-height: 1.3;
+    }
+    .token-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .token-table th, .token-table td {
+      border: 1px solid var(--border-hairline);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .token-table th {
+      background: var(--bg-subtle);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: none;
+      max-width: 340px;
+    }
+    .toast-bar {
+      width: 4px;
+      height: 14px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .pane-left {
+        border-right: none;
+      }
+      .pane-right {
+        position: static;
+        height: auto;
+        min-height: 520px;
+        border-top: 1px solid var(--border-strong);
+      }
+      .mobile-switch {
+        display: flex;
+      }
+      .workspace.view-config .pane-right {
+        display: none;
+      }
+      .workspace.view-output .pane-left {
+        display: none;
+      }
+      .brand-meta {
+        display: none;
+      }
+    }
+    @media (max-width: 640px) {
+      .masthead-inner {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .brand-title {
+        font-size: 13.5px;
+      }
+      .btn-label-hide-sm {
+        display: none;
+      }
+      .section {
+        padding: 14px 12px;
+      }
+      .preset-strip-inner {
+        padding: 8px 12px;
+      }
+      .field-grid, .field-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .field.span-2 {
+        grid-column: span 1;
+      }
+      .provider-row-head {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      .provider-controls {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+      .kpi-row {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div class="brand-mark">OS</div>
+        <div class="brand-title">opencode-search-plugin</div>
+        <div class="brand-meta mono">v4.8.0 / OPENCHAMBER CONFIG</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-sm" id="btnImport" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="btn-label-hide-sm" data-i18n="btn_import">导入 JSON</span>
+        </button>
+        <button class="btn btn-sm mono" id="btnLang" type="button">EN</button>
+        <button class="btn btn-sm" id="btnTheme" type="button" aria-label="Toggle theme">
+          <svg id="iconTheme" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- PRESET STRIP (Above mobile view switcher & split panes) -->
+    <div class="preset-strip" style="border-top:1px solid var(--border-hairline);border-bottom:none;">
+      <div class="preset-strip-inner">
+        <div class="preset-group" id="presetGroup">
+          <span class="eyebrow" data-i18n="presets_label">快捷预设</span>
+          <button class="btn btn-sm active" type="button" data-preset="custom" data-i18n="preset_custom">自定义</button>
+          <button class="btn btn-sm" type="button" data-preset="zero_key" data-i18n="preset_zero">免 Key 起步</button>
+          <button class="btn btn-sm" type="button" data-preset="china_dev" data-i18n="preset_cn">国内开发者</button>
+          <button class="btn btn-sm" type="button" data-preset="global_research" data-i18n="preset_global">国际深度检索</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-preset="reset" data-i18n="preset_reset">重置默认</button>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-item">
+            <span class="eyebrow" data-i18n="kpi_active">候选池</span>
+            <span class="kpi-num" id="kpiActiveCount">25</span>
+          </div>
+          <div class="kpi-item">
+            <span class="eyebrow" data-i18n="kpi_env">自定义变量</span>
+            <span class="kpi-num" id="kpiEnvCount">0</span>
+          </div>
+          <div class="kpi-item">
+            <span class="eyebrow" data-i18n="kpi_issues">校验</span>
+            <span class="kpi-num" id="kpiIssueCount">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mobile-switch" id="mobileSwitch" style="border-top:1px solid var(--border-hairline);">
+      <button type="button" class="active" data-view="config" data-i18n="mobile_config">左侧配置</button>
+      <button type="button" data-view="output" data-i18n="mobile_output">生成结果</button>
+    </div>
+  </header>
+
+  <!-- MAIN SPLIT WORKSPACE -->
+  <main class="workspace view-config" id="workspace">
+    <!-- LEFT PANEL -->
+    <div class="pane-left" id="paneLeft">
+      <!-- 01 INSTALLATION -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <div class="section-title-row">
+              <span class="section-idx">01</span>
+              <h2 class="section-title" data-i18n="sec1_title">安装来源与版本锁定</h2>
+            </div>
+            <p class="section-desc" data-i18n="sec1_desc">选择插件包来源与版本。推荐使用 npm 并锁定版本号，确保构建可复现。</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <a class="repo-link" href="https://github.com/guotree/opencode-search-plugin" target="_blank" rel="noopener noreferrer" data-i18n="repo_link">原项目仓库 ↗</a>
+            <span class="badge mono">v4.8.0</span>
+          </div>
+        </div>
+
+        <div class="radio-grid" id="sourceRadios">
+          <button type="button" class="radio-card" data-source="npm">
+            <div class="radio-card-head"><span>npm</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="src_npm_desc">不可变发布包（推荐）</div>
+          </button>
+          <button type="button" class="radio-card" data-source="github">
+            <div class="radio-card-head"><span>GitHub</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="src_gh_desc">guotree/opencode-search-plugin</div>
+          </button>
+          <button type="button" class="radio-card" data-source="local">
+            <div class="radio-card-head"><span data-i18n="src_local">本地文件</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="src_local_desc">单个独立 .ts 文件路径</div>
+          </button>
+        </div>
+
+        <div id="sourceFields" class="field-grid" style="margin-top:12px;"></div>
+      </section>
+
+      <!-- 02 ROUTING -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <div class="section-title-row">
+              <span class="section-idx">02</span>
+              <h2 class="section-title" data-i18n="sec2_title">搜索路由策略 (websearch.provider)</h2>
+            </div>
+            <p class="section-desc" data-i18n="sec2_desc">跳过 OpenCode 首次搜索的选择提示，控制多源回退或固定单一引擎。</p>
+          </div>
+        </div>
+
+        <div class="radio-grid" id="routingRadios">
+          <button type="button" class="radio-card" data-routing="random">
+            <div class="radio-card-head"><span class="mono">random</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="route_random_desc">会话内随机挑选，遇 429 自动切换</div>
+          </button>
+          <button type="button" class="radio-card" data-routing="fixed">
+            <div class="radio-card-head"><span data-i18n="route_fixed">固定单一</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="route_fixed_desc">锁定指定 ID，失败不自动切换</div>
+          </button>
+          <button type="button" class="radio-card" data-routing="false">
+            <div class="radio-card-head"><span class="mono">false</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="route_false_desc">完全关闭联网搜索</div>
+          </button>
+          <button type="button" class="radio-card" data-routing="omit">
+            <div class="radio-card-head"><span data-i18n="route_omit">不输出字段</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="route_omit_desc">保留宿主默认交互提示</div>
+          </button>
+        </div>
+
+        <div id="routingDetail"></div>
+      </section>
+
+      <!-- 03 PROVIDER POOL -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <div class="section-title-row">
+              <span class="section-idx">03</span>
+              <h2 class="section-title" data-i18n="sec3_title">Provider 候选池与过滤规则</h2>
+            </div>
+            <p class="section-desc" data-i18n="sec3_desc">生效集合 = enable − disable。重叠项以 disable 优先；点击任意行可展开该 Provider 的环境变量参数。</p>
+          </div>
+        </div>
+
+        <div class="radio-grid" id="filterModeRadios">
+          <button type="button" class="radio-card" data-fmode="none">
+            <div class="radio-card-head"><span data-i18n="fm_none">不过滤</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="fm_none_desc">注册全部 25 个服务</div>
+          </button>
+          <button type="button" class="radio-card" data-fmode="disable">
+            <div class="radio-card-head"><span class="mono">disable</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="fm_dis_desc">黑名单排除指定服务</div>
+          </button>
+          <button type="button" class="radio-card" data-fmode="enable">
+            <div class="radio-card-head"><span class="mono">enable</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="fm_en_desc">白名单仅注册勾选服务</div>
+          </button>
+          <button type="button" class="radio-card" data-fmode="both">
+            <div class="radio-card-head"><span class="mono">enable - disable</span><span class="radio-dot"></span></div>
+            <div class="radio-card-sub" data-i18n="fm_both_desc">同时配置并自动校验冲突</div>
+          </button>
+        </div>
+
+        <div class="provider-toolbar">
+          <div class="search-box">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="input" id="providerSearch" placeholder="Search provider name, ID, or env var..." />
+          </div>
+          <div class="pill-group" id="categoryPills">
+            <button type="button" class="btn btn-sm active" data-cat="all" data-i18n="cat_all">全部 (25)</button>
+            <button type="button" class="btn btn-sm" data-cat="free" data-i18n="cat_free">免 Key (3)</button>
+            <button type="button" class="btn btn-sm" data-cat="key" data-i18n="cat_key">需 Key (22)</button>
+            <button type="button" class="btn btn-sm" data-cat="exp" data-i18n="cat_exp">实验性 (2)</button>
+            <button type="button" class="btn btn-sm" data-cat="modified" data-i18n="cat_mod">已改参数</button>
+          </div>
+        </div>
+
+        <div id="bulkBar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <span class="field-hint" id="visibleCountLabel"></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnSelectAllVisible"></button>
+            <button type="button" class="btn btn-sm" id="btnClearAllVisible"></button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnCollapseAll" data-i18n="btn_collapse">折叠全部参数</button>
+          </div>
+        </div>
+
+        <div class="provider-list" id="providerList"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT PANEL (STICKY LIVE OUTPUT) -->
+    <aside class="pane-right" id="paneRight">
+      <div class="output-tabs" id="outputTabs">
+        <button type="button" class="output-tab active" data-tab="openchamber">OpenChamber</button>
+        <button type="button" class="output-tab" data-tab="opencode">OpenCode</button>
+        <button type="button" class="output-tab" data-tab="cli">CLI</button>
+      </div>
+
+      <div class="output-subbar">
+        <div class="output-opts" id="outputOptions"></div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn btn-sm btn-primary" id="btnCopy">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-i18n="btn_copy">复制配置</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="code-scroll">
+        <div id="outputBanner"></div>
+        <pre class="code-pre" id="codeOutput"></pre>
+        <div id="syncedEnvPanel" class="oc-split-env" style="display:none;"></div>
+      </div>
+
+      <div class="validation-dock">
+        <div class="validation-head">
+          <span class="eyebrow" data-i18n="val_title">实时校验与生效摘要</span>
+          <div style="display:flex;gap:6px;" id="valBadges"></div>
+        </div>
+        <ul class="val-list" id="valList"></ul>
+        <div style="margin-top:8px;">
+          <span class="eyebrow" data-i18n="pool_title">生效候选池</span>
+          <div class="active-pool-strip" id="activePoolStrip"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- IMPORT JSON MODAL -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" data-i18n="import_title">导入现有 JSON / JSONC 配置</h3>
+        <button type="button" class="btn btn-sm btn-ghost" data-close="importModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="section-desc" style="margin:0;" data-i18n="import_desc">粘贴 opencode.json(c)、OpenChamber 插件条目 { "package", "options" } 或纯 options 对象 { "enable", "disable" }。</p>
+        <textarea class="textarea mono" id="importTextarea" rows="10" placeholder='{&#10;  "websearch": { "provider": "random" },&#10;  "plugins": [&#10;    {&#10;      "package": "opencode-search-plugin",&#10;      "options": { "disable": ["osp-serper"] }&#10;    }&#10;  ]&#10;}'></textarea>
+        <div id="importError" class="field-msg err" style="display:none;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="importModal" data-i18n="btn_cancel">取消</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmImport" data-i18n="btn_apply_import">解析并载入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PLUGIN_PKG = 'opencode-search-plugin';
+      const PLUGIN_GH = 'github:guotree/opencode-search-plugin';
+      const PLUGIN_VER = '4.8.0';
+      const SCHEMA_URL = 'https://opencode.ai/config.json';
+
+      /* =====================================================================
+         1. GROUNDED PROVIDER DEFINITIONS (All 25 from v4.8.0 README.zh-CN.md)
+         ===================================================================== */
+      const PROVIDERS = [
+        {
+          id: 'osp-anysearch', name: 'AnySearch', prefix: 'ANYSEARCH', keyEnv: 'OSP_ANYSEARCH_API_KEY', anon: true, region: 'global',
+          descZh: '免 Key 免费额度（按 IP）；意图路由，cn / intl 分区',
+          descEn: 'Free anonymous tier by IP; intent routing with cn / intl zones',
+          fields: [
+            { env: 'ANYSEARCH_MAX_RESULTS', type: 'number', def: 10, min: 1, max: 10, zh: '每次结果数 (1–10)', en: 'Max results (1–10)' },
+            { env: 'ANYSEARCH_TAG', type: 'text', def: '', placeholder: 'code.snippet', zh: '意图路由子领域标签', en: 'Intent routing tag', hintZh: '例：code.snippet。注意 code.doc 和多数 finance.* 需必填参数暂不可用', hintEn: 'e.g. code.snippet. Tags requiring params (code.doc, most finance.*) fail with HTTP 400' },
+            { env: 'ANYSEARCH_ZONE', type: 'select', def: '', options: ['', 'cn', 'intl'], zh: '区域分区', en: 'Region zone' },
+            { env: 'ANYSEARCH_LANGUAGE', type: 'text', def: '', placeholder: 'zh-CN', zh: '首选结果语言', en: 'Preferred language' },
+            { env: 'ANYSEARCH_FORMAT', type: 'select', def: 'markdown', options: ['markdown', 'json'], zh: 'content 内容形态', en: 'Content format', hintZh: 'markdown 为带标题正文；json 为摘要（省 token）', hintEn: 'markdown = headed body; json = snippet (saves tokens)' }
+          ]
+        },
+        {
+          id: 'osp-bocha', name: 'Bocha', prefix: 'BOCHA', keyEnv: 'OSP_BOCHA_API_KEY', anon: false, region: 'cn',
+          descZh: '结果格式兼容 Bing；按搜索次数计费，摘要另按 token 计费',
+          descEn: 'Bing-compatible schema; billed per search, extra token fee for summaries',
+          fields: [
+            { env: 'BOCHA_COUNT', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (1–50)', en: 'Results count (1–50)' },
+            { env: 'BOCHA_FRESHNESS', type: 'text', def: '', placeholder: 'noLimit | oneDay | oneWeek | oneMonth | oneYear | YYYY-MM-DD', zh: '时间筛选', en: 'Freshness filter', pattern: /^(noLimit|oneDay|oneWeek|oneMonth|oneYear|\d{4}-\d{2}-\d{2}(\.\.\d{4}-\d{2}-\d{2})?)$/, hintZh: '官方建议留空，避免固定区间导致结果为空', hintEn: 'Docs recommend leaving blank so Bocha rewrites time range automatically' },
+            { env: 'BOCHA_SUMMARY', type: 'bool', def: false, zh: '启用生成式摘要', en: 'Include generated summary', hintZh: 'true 时用摘要替换 snippet，单次成本更高', hintEn: 'Replaces snippet with generated summary (higher cost)' }
+          ]
+        },
+        {
+          id: 'osp-brave', name: 'Brave Search', prefix: 'BRAVE', keyEnv: 'OSP_BRAVE_API_KEY', anon: false, region: 'global',
+          descZh: '独立网页索引，最多 20 条结果',
+          descEn: 'Independent web index, up to 20 results per query',
+          fields: [
+            { env: 'BRAVE_NUM', type: 'number', def: 8, min: 1, max: 20, zh: '每次结果数 (1–20)', en: 'Results count (1–20)' },
+            { env: 'BRAVE_COUNTRY', type: 'text', def: '', placeholder: 'US | CN | ALL', zh: '国家代码 (ISO-2 / ALL)', en: 'Country code (ISO-2 / ALL)', pattern: /^(ALL|[A-Za-z]{2})$/ },
+            { env: 'BRAVE_LANG', type: 'text', def: '', placeholder: 'en | zh-hans | pt-br', zh: '结果语言代码', en: 'Language code' },
+            { env: 'BRAVE_FRESHNESS', type: 'text', def: '', placeholder: 'pd | pw | pm | py | YYYY-MM-DDtoYYYY-MM-DD', zh: '时间筛选', en: 'Freshness filter', pattern: /^(pd|pw|pm|py|\d{4}-\d{2}-\d{2}to\d{4}-\d{2}-\d{2})$/ }
+          ]
+        },
+        {
+          id: 'osp-context-dev', name: 'Context.dev', prefix: 'CONTEXT_DEV', keyEnv: 'OSP_CONTEXT_DEV_API_KEY', anon: false, region: 'global',
+          descZh: '默认返回查询相关 Highlights；需要 data:execute 权限 key',
+          descEn: 'Returns query-relevant Highlights by default; requires data:execute key',
+          fields: [
+            { env: 'CONTEXT_DEV_MAX_RESULTS', type: 'number', def: 10, min: 1, max: 100, zh: '每次结果数 (1–100)', en: 'Max results (1–100)' },
+            { env: 'CONTEXT_DEV_CONTENT_CHARS', type: 'number', def: 4000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        },
+        {
+          id: 'osp-deepseek', name: 'DeepSeek', prefix: 'DEEPSEEK', keyEnv: 'OSP_DEEPSEEK_API_KEY', anon: false, region: 'cn',
+          descZh: '自研搜索引擎；5 元/千次成功请求，限速 5 QPS',
+          descEn: 'Proprietary search engine; ¥5/1k requests, 5 QPS limit',
+          fields: [
+            { env: 'DEEPSEEK_COUNT', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (1–50)', en: 'Results count (1–50)', hintZh: '按请求计费，调高条数不加价', hintEn: 'Billed per request; higher count adds no extra fee' }
+          ]
+        },
+        {
+          id: 'osp-doubao', name: 'Doubao', prefix: 'DOUBAO', keyEnv: 'OSP_DOUBAO_API_KEY', anon: false, region: 'cn',
+          descZh: '火山引擎豆包搜索（Custom 版）；每月 500 次免费额度',
+          descEn: 'Volcengine Doubao Search (Custom); 500 free queries/month',
+          fields: [
+            { env: 'DOUBAO_COUNT', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (1–50)', en: 'Results count (1–50)' },
+            { env: 'DOUBAO_AUTH_LEVEL', type: 'select', def: '', options: ['', '1', '2', '3', '4'], zh: '信源权威等级 (1=最高)', en: 'Source authority level (1=highest)' },
+            { env: 'DOUBAO_TIME_RANGE', type: 'select', def: '', options: ['', 'OneDay', 'OneWeek', 'OneMonth', 'OneYear'], zh: '时间范围筛选', en: 'Time range filter' },
+            { env: 'DOUBAO_CONTENT', type: 'select', def: 'full', options: ['full', 'snippet'], zh: '正文读取模式', en: 'Content mode' },
+            { env: 'DOUBAO_CONTENT_CHARS', type: 'number', def: 2000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        },
+        {
+          id: 'osp-jina', name: 'Jina', prefix: 'JINA', keyEnv: 'OSP_JINA_API_KEY', anon: false, region: 'global',
+          descZh: '默认仅返回摘要；开启整页正文按 token 计费',
+          descEn: 'Snippets by default; full page markdown billed by tokens',
+          defaultTimeout: 25000,
+          fields: [
+            { env: 'JINA_NUM', type: 'number', def: 0, min: 0, max: 100, zh: '每次结果数 (0=不传, 1–100)', en: 'Results count (0=omit, 1–100)' },
+            { env: 'JINA_INCLUDE_CONTENT', type: 'bool', def: false, zh: '返回整页 Markdown 正文', en: 'Include full-page markdown', hintZh: '开启后默认超时建议 60000ms，大幅增加 token 消耗', hintEn: 'Default timeout rises to 60000ms; increases token usage' },
+            { env: 'JINA_CONTENT_CHARS', type: 'number', def: 4000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' },
+            { env: 'JINA_GL', type: 'text', def: '', placeholder: 'us | cn', zh: '国家代码 (gl)', en: 'Country code (gl)', pattern: /^[A-Za-z]{2}$/ },
+            { env: 'JINA_HL', type: 'text', def: '', placeholder: 'en | zh-cn', zh: '语言代码 (hl)', en: 'Language code (hl)' },
+            { env: 'JINA_LOCATION', type: 'text', def: '', placeholder: 'Berlin', zh: '模拟城市位置', en: 'Simulated city location' }
+          ]
+        },
+        {
+          id: 'osp-kagi', name: 'Kagi', prefix: 'KAGI', keyEnv: 'OSP_KAGI_API_KEY', anon: false, region: 'global',
+          descZh: '订阅制无广告索引，支持 lens；$12/千次，无免费额度',
+          descEn: 'Ad-free paid index with lenses; $12/1k requests, no free tier',
+          fields: [
+            { env: 'KAGI_NUM', type: 'number', def: 8, min: 1, max: 1024, zh: '每次结果数 (1–1024)', en: 'Results count (1–1024)' },
+            { env: 'KAGI_LENS', type: 'text', def: '', placeholder: 'Programming | <lens-id or URL>', zh: 'Kagi Lens 标识或 URL', en: 'Kagi Lens ID or URL' },
+            { env: 'KAGI_RECENT', type: 'select', def: '', options: ['', 'day', 'week', 'month'], zh: '时间筛选', en: 'Recency filter', hintZh: '设置了 KAGI_LENS 时本项将被忽略', hintEn: 'Ignored when KAGI_LENS is set' },
+            { env: 'KAGI_REGION', type: 'text', def: '', placeholder: 'us | cn', zh: '区域代码 (ISO-2)', en: 'Region code (ISO-2)', pattern: /^[A-Za-z]{2}$/ }
+          ]
+        },
+        {
+          id: 'osp-keenable', name: 'Keenable', prefix: 'KEENABLE', keyEnv: 'OSP_KEENABLE_API_KEY', anon: true, region: 'global',
+          descZh: '免 Key 按 IP 限速；配 Key 每月享 100,000 次免费请求',
+          descEn: 'Anonymous tier rate-limited by IP; 100,000 free req/mo with key',
+          fields: [
+            { env: 'KEENABLE_MAX_RESULTS', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (1–50)', en: 'Max results (1–50)' },
+            { env: 'KEENABLE_MODE', type: 'select', def: '', options: ['', 'pro', 'realtime'], zh: '检索模式', en: 'Search mode' },
+            { env: 'KEENABLE_TITLE', type: 'text', def: 'opencode-search-plugin', placeholder: 'opencode-search-plugin', zh: 'X-Keenable-Title 应用标识', en: 'X-Keenable-Title app header' }
+          ]
+        },
+        {
+          id: 'osp-linkup', name: 'Linkup', prefix: 'LINKUP', keyEnv: 'OSP_LINKUP_API_KEY', anon: false, region: 'global',
+          descZh: '四档推理深度：flash / fast / standard / deep',
+          descEn: 'Four search depths: flash, fast, standard, deep',
+          fields: [
+            { env: 'LINKUP_DEPTH', type: 'select', def: 'fast', options: ['flash', 'fast', 'standard', 'deep'], zh: '检索深度', en: 'Search depth' },
+            { env: 'LINKUP_MAX_RESULTS', type: 'number', def: 10, min: 1, max: 100, zh: '每次结果数 (1–100)', en: 'Max results (1–100)' },
+            { env: 'LINKUP_CONTENT_CHARS', type: 'number', def: 4000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        },
+        {
+          id: 'osp-metaso', name: 'Metaso', prefix: 'METASO', keyEnv: 'OSP_METASO_API_KEY', anon: false, region: 'cn',
+          descZh: '秘塔搜索；按次计费，不按结果条数计费',
+          descEn: 'Metaso AI search; billed per call regardless of result count',
+          fields: [
+            { env: 'METASO_SEARCH_SIZE', type: 'number', def: 20, min: 1, max: 100, zh: '每次结果数 (1–100)', en: 'Search size (1–100)' },
+            { env: 'METASO_INCLUDE_RAW_CONTENT', type: 'bool', def: false, zh: '返回完整原文', en: 'Include raw content', hintZh: '费用不变，但大幅消耗上下文 token', hintEn: 'Same search cost, much larger context usage' }
+          ]
+        },
+        {
+          id: 'osp-moonshot', name: 'Moonshot', prefix: 'MOONSHOT', keyEnv: 'OSP_MOONSHOT_API_KEY', anon: false, region: 'global',
+          descZh: '月之暗面国际站 (api.moonshot.ai)；$0.002/次成功搜索',
+          descEn: 'Moonshot global (api.moonshot.ai); $0.002 per non-empty search',
+          fields: [
+            { env: 'MOONSHOT_COUNT', type: 'number', def: 5, min: 1, max: 20, zh: '每次结果数 (1–20)', en: 'Results count (1–20)' },
+            { env: 'MOONSHOT_INCLUDE_CONTENT', type: 'bool', def: false, zh: '返回整页 text 正文', en: 'Include full-page text' },
+            { env: 'MOONSHOT_CONTENT_CHARS', type: 'number', def: 4000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        },
+        {
+          id: 'osp-moonshot-cn', name: 'Moonshot CN', prefix: 'MOONSHOT_CN', keyEnv: 'OSP_MOONSHOT_CN_API_KEY', anon: false, region: 'cn',
+          descZh: '月之暗面国内站 (api.moonshot.cn)；0.01 元/次成功搜索',
+          descEn: 'Moonshot China (api.moonshot.cn); ¥0.01 per non-empty search',
+          fields: [
+            { env: 'MOONSHOT_CN_COUNT', type: 'number', def: 5, min: 1, max: 20, zh: '每次结果数 (1–20)', en: 'Results count (1–20)' },
+            { env: 'MOONSHOT_CN_INCLUDE_CONTENT', type: 'bool', def: false, zh: '返回整页 text 正文', en: 'Include full-page text' },
+            { env: 'MOONSHOT_CN_CONTENT_CHARS', type: 'number', def: 4000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        },
+        {
+          id: 'osp-ollama', name: 'Ollama', prefix: 'OLLAMA', keyEnv: 'OSP_OLLAMA_API_KEY', anon: false, region: 'global',
+          descZh: '个人档免费；每条含整页 markdown，上限 10 条',
+          descEn: 'Free personal tier; full markdown per item, max 10 results',
+          fields: [
+            { env: 'OLLAMA_MAX_RESULTS', type: 'number', def: 5, min: 1, max: 10, zh: '每次结果数 (1–10)', en: 'Max results (1–10)' },
+            { env: 'OLLAMA_CONTENT_CHARS', type: 'number', def: 2000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        },
+        {
+          id: 'osp-perplexity', name: 'Perplexity', prefix: 'PERPLEXITY', keyEnv: 'OSP_PERPLEXITY_API_KEY', anon: false, region: 'global',
+          descZh: 'Search API；web $5/千次，fast $1/千次',
+          descEn: 'Search API; $5/1k (web) or $1/1k (fast)',
+          fields: [
+            { env: 'PERPLEXITY_MAX_RESULTS', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (web≤20, people≤50)', en: 'Max results (web≤20, people≤50)' },
+            { env: 'PERPLEXITY_SEARCH_TYPE', type: 'select', def: '', options: ['', 'web', 'fast', 'people'], zh: '搜索类型', en: 'Search type' },
+            { env: 'PERPLEXITY_RECENCY', type: 'select', def: '', options: ['', 'hour', 'day', 'week', 'month', 'year'], zh: '时效筛选', en: 'Recency filter' },
+            { env: 'PERPLEXITY_COUNTRY', type: 'text', def: '', placeholder: 'US', zh: '国家代码 (ISO-2)', en: 'Country code (ISO-2)', pattern: /^[A-Za-z]{2}$/ },
+            { env: 'PERPLEXITY_LANGUAGE', type: 'text', def: '', placeholder: 'en,zh', zh: '语言代码列表 (最多 10 个)', en: 'CSV language codes (max 10)' }
+          ]
+        },
+        {
+          id: 'osp-querit', name: 'Querit', prefix: 'QUERIT', keyEnv: 'OSP_QUERIT_API_KEY', anon: false, region: 'global',
+          descZh: '摘要缺失时自动回退至句子级匹配',
+          descEn: 'Falls back to sentence-level matching when summary is absent',
+          fields: [
+            { env: 'QUERIT_COUNT', type: 'number', def: 8, min: 1, max: 100, zh: '每次结果数', en: 'Results count' }
+          ]
+        },
+        {
+          id: 'osp-serpapi', name: 'SerpApi', prefix: 'SERPAPI', keyEnv: 'OSP_SERPAPI_API_KEY', anon: false, region: 'global',
+          descZh: '经 SerpApi 调用 Google（无 num 参数；自带 1h 服务端缓存）',
+          descEn: 'Google via SerpApi (no num param; includes 1h server cache)',
+          fields: [
+            { env: 'SERPAPI_GL', type: 'text', def: '', placeholder: 'us | cn', zh: '国家代码 (gl)', en: 'Country code (gl)', pattern: /^[A-Za-z]{2}$/ },
+            { env: 'SERPAPI_HL', type: 'text', def: '', placeholder: 'en | zh-cn', zh: '语言代码 (hl)', en: 'Language code (hl)' },
+            { env: 'SERPAPI_TBS', type: 'text', def: '', placeholder: 'qdr:d | qdr:y', zh: '高级时间筛选 (tbs)', en: 'Advanced filter (tbs)' }
+          ]
+        },
+        {
+          id: 'osp-serper', name: 'Serper', prefix: 'SERPER', keyEnv: 'OSP_SERPER_API_KEY', anon: false, region: 'global',
+          descZh: '经 Serper 调用 Google；按查询积分计费',
+          descEn: 'Google via Serper; credit-based billing per query',
+          fields: [
+            { env: 'SERPER_NUM', type: 'number', def: 10, min: 1, max: 100, zh: '每次结果数 (1–100)', en: 'Results count (1–100)' },
+            { env: 'SERPER_GL', type: 'text', def: '', placeholder: 'us | cn', zh: '国家代码 (gl)', en: 'Country code (gl)', pattern: /^[A-Za-z]{2}$/ },
+            { env: 'SERPER_HL', type: 'text', def: '', placeholder: 'en | zh-cn', zh: '语言代码 (hl)', en: 'Language code (hl)' },
+            { env: 'SERPER_TBS', type: 'select', def: '', options: ['', 'qdr:h', 'qdr:d', 'qdr:w', 'qdr:m', 'qdr:y'], zh: '时间筛选 (tbs)', en: 'Time filter (tbs)' }
+          ]
+        },
+        {
+          id: 'osp-stepfun', name: 'StepFun', prefix: 'STEPFUN', keyEnv: 'OSP_STEPFUN_API_KEY', anon: false, region: 'cn',
+          descZh: '阶跃星辰国内站；0.04 元/次，支持 4 种场景偏好',
+          descEn: 'StepFun China; ¥0.04/call, 4 scenario preferences',
+          fields: [
+            { env: 'STEPFUN_COUNT', type: 'number', def: 10, min: 1, max: 20, zh: '每次结果数 (1–20)', en: 'Results count (1–20)' },
+            { env: 'STEPFUN_CATEGORY', type: 'select', def: '', options: ['', 'programming', 'research', 'gov', 'business'], zh: '场景偏好', en: 'Category preference' },
+            { env: 'STEPFUN_INCLUDE_CONTENT', type: 'bool', def: false, zh: '读取整页 content 正文', en: 'Include full-page content' },
+            { env: 'STEPFUN_CONTENT_CHARS', type: 'number', def: 4000, min: 0, max: 500000, zh: '正文截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        },
+        {
+          id: 'osp-youcom', name: 'You.com', prefix: 'YOUCOM', keyEnv: 'OSP_YDC_API_KEY', anon: true, region: 'global',
+          descZh: '免 Key 走官方 Hosted MCP；网页与新闻结果合并',
+          descEn: 'Free Hosted MCP without key; merges web and news results',
+          fields: [
+            { env: 'YOUCOM_COUNT', type: 'number', def: 10, min: 1, max: 100, zh: '每个分区结果数 (1–100)', en: 'Count per section (1–100)' },
+            { env: 'YOUCOM_EXTRACTION', type: 'select', def: 'highlights', options: ['highlights', 'none', 'full_page'], zh: '正文抽取模式', en: 'Extraction mode', hintZh: 'full_page 按抓取页数额外计费', hintEn: 'full_page incurs extra page-fetch billing' },
+            { env: 'YOUCOM_LANGUAGE', type: 'text', def: '', placeholder: 'EN', zh: '语言代码', en: 'Language code' },
+            { env: 'YOUCOM_COUNTRY', type: 'text', def: '', placeholder: 'US', zh: '国家代码', en: 'Country code' },
+            { env: 'YOUCOM_FRESHNESS', type: 'text', def: '', placeholder: 'day | week | month | year | YYYY-MM-DDtoYYYY-MM-DD', zh: '时效筛选', en: 'Freshness filter', pattern: /^(day|week|month|year|\d{4}-\d{2}-\d{2}to\d{4}-\d{2}-\d{2})$/ }
+          ]
+        },
+        {
+          id: 'osp-yuanbao', name: 'Yuanbao', prefix: 'YUANBAO', keyEnv: 'OSP_YUANBAO_API_KEY', anon: false, region: 'cn',
+          descZh: '腾讯云元宝搜索 WSA；14/20/26 元/千次（极速/标准/旗舰）',
+          descEn: 'Tencent Yuanbao WSA; ¥14/20/26 per 1k requests by tier',
+          fields: [
+            { env: 'YUANBAO_COUNT', type: 'select', def: '', options: ['', '10', '20', '30', '40', '50'], zh: '返回条数 (仅标准/旗舰版)', en: 'Result count (Standard/Pro only)', hintZh: '极速版请保持留空', hintEn: 'Keep unset on Lite tier' },
+            { env: 'YUANBAO_SITE', type: 'text', def: '', placeholder: 'qq.com | exclude:qq.com|sohu.com', zh: '站点限定 / 排除 (最多5域)', en: 'Site filter or exclude (max 5)', hintZh: '不含协议与路径', hintEn: 'No protocol or path' },
+            { env: 'YUANBAO_FRESHNESS', type: 'text', def: '', placeholder: 'd1–d30 | m1–m12 | y1–y5', zh: '相对时间过滤', en: 'Relative freshness', pattern: /^(d([1-9]|[12]\d|30)|m([1-9]|1[0-2])|y[1-5])$/ },
+            { env: 'YUANBAO_INDUSTRY', type: 'select', def: '', options: ['', 'gov', 'news', 'acad', 'finance'], zh: '行业垂直 (仅标准/旗舰版)', en: 'Industry (Standard/Pro only)' }
+          ]
+        },
+        {
+          id: 'osp-zai', name: 'Z.ai', prefix: 'ZAI', keyEnv: 'OSP_ZAI_API_KEY', anon: false, region: 'global',
+          descZh: '智谱国际站 REST (api.z.ai)；$0.01/次 (Search-Prime)',
+          descEn: 'Z.ai global REST API; $0.01/call (Search-Prime)',
+          fields: [
+            { env: 'ZAI_COUNT', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (1–50)', en: 'Results count (1–50)' },
+            { env: 'ZAI_RECENCY', type: 'select', def: '', options: ['', 'oneDay', 'oneWeek', 'oneMonth', 'oneYear', 'noLimit'], zh: '时间筛选', en: 'Recency filter' }
+          ]
+        },
+        {
+          id: 'osp-zai-coding', name: 'Z.ai Coding Plan', prefix: 'ZAI_CODING', keyEnv: 'OSP_ZAI_CODING_API_KEY', anon: false, experimental: true, region: 'global',
+          descZh: '实验性：Z.ai Coding Plan Remote MCP（1.2 credits/次）',
+          descEn: 'Experimental: Z.ai Coding Plan Remote MCP (1.2 credits/call)',
+          fields: [
+            { env: 'ZAI_CODING_COUNT', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (1–50)', en: 'Results count (1–50)' },
+            { env: 'ZAI_CODING_RECENCY', type: 'select', def: '', options: ['', 'oneDay', 'oneWeek', 'oneMonth', 'oneYear', 'noLimit'], zh: '时间筛选', en: 'Recency filter' },
+            { env: 'ZAI_CODING_DOMAIN_FILTER', type: 'text', def: '', placeholder: 'docs.example.com', zh: '限定单个域名', en: 'Single domain filter' },
+            { env: 'ZAI_CODING_CONTENT_SIZE', type: 'select', def: '', options: ['', 'medium', 'high'], zh: '摘要长度', en: 'Content size' },
+            { env: 'ZAI_CODING_CONTENT_CHARS', type: 'number', def: 4000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        },
+        {
+          id: 'osp-zhipu', name: 'Zhipu', prefix: 'ZHIPU', keyEnv: 'OSP_ZHIPU_API_KEY', anon: false, region: 'cn',
+          descZh: '智谱国内站 REST (open.bigmodel.cn)；四款引擎可选',
+          descEn: 'Zhipu China REST (open.bigmodel.cn); 4 engines available',
+          fields: [
+            { env: 'ZHIPU_COUNT', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (1–50)', en: 'Results count (1–50)' },
+            { env: 'ZHIPU_ENGINE', type: 'select', def: 'search_std', options: ['search_std', 'search_pro', 'search_pro_sogou', 'search_pro_quark'], zh: '搜索引擎', en: 'Search engine', hintZh: 'std 0.01 / pro 0.03 / sogou & quark 0.05 元', hintEn: 'std ¥0.01 / pro ¥0.03 / sogou & quark ¥0.05' },
+            { env: 'ZHIPU_RECENCY', type: 'select', def: '', options: ['', 'oneDay', 'oneWeek', 'oneMonth', 'oneYear', 'noLimit'], zh: '时间筛选', en: 'Recency filter' },
+            { env: 'ZHIPU_CONTENT_SIZE', type: 'select', def: '', options: ['', 'medium', 'high'], zh: '摘要长度', en: 'Content size' }
+          ]
+        },
+        {
+          id: 'osp-zhipu-coding', name: 'Zhipu Coding Plan', prefix: 'ZHIPU_CODING', keyEnv: 'OSP_ZHIPU_CODING_API_KEY', anon: false, experimental: true, region: 'cn',
+          descZh: '实验性：智谱 Coding Plan Remote MCP（1.2 credits/次）',
+          descEn: 'Experimental: Zhipu Coding Plan Remote MCP (1.2 credits/call)',
+          fields: [
+            { env: 'ZHIPU_CODING_COUNT', type: 'number', def: 10, min: 1, max: 50, zh: '每次结果数 (1–50)', en: 'Results count (1–50)' },
+            { env: 'ZHIPU_CODING_RECENCY', type: 'select', def: '', options: ['', 'oneDay', 'oneWeek', 'oneMonth', 'oneYear', 'noLimit'], zh: '时间筛选', en: 'Recency filter' },
+            { env: 'ZHIPU_CODING_DOMAIN_FILTER', type: 'text', def: '', placeholder: 'docs.example.com', zh: '限定单个域名', en: 'Single domain filter' },
+            { env: 'ZHIPU_CODING_CONTENT_SIZE', type: 'select', def: '', options: ['', 'medium', 'high'], zh: '摘要长度', en: 'Content size' },
+            { env: 'ZHIPU_CODING_CONTENT_CHARS', type: 'number', def: 4000, min: 0, max: 500000, zh: '单条截断码点数 (0=不截断)', en: 'Chars cap per item (0=none)' }
+          ]
+        }
+      ];
+
+      const PROVIDER_MAP = Object.fromEntries(PROVIDERS.map(p => [p.id, p]));
+
+      /* =====================================================================
+         2. I18N DICTIONARY
+         ===================================================================== */
+      const I18N = {
+        zh: {
+          btn_tokens: '设计系统',
+          btn_import: '导入 JSON',
+          btn_copy: '复制配置',
+          btn_download: '下载',
+          btn_collapse: '折叠全部参数',
+          btn_cancel: '取消',
+          btn_close: '关闭',
+          btn_apply_import: '解析并载入',
+          mobile_config: '左侧配置',
+          mobile_output: '生成结果',
+          presets_label: '快捷预设',
+          preset_custom: '自定义',
+          repo_link: '原项目仓库 ↗',
+          oc_env_title: '环境变量配置（同步生成）',
+          oc_env_tip: '提示：可在 OpenChamber 通用设置界面中加入以下环境变量（与插件配置配合使用），具体入口与格式请参考 OpenChamber 配置界面。',
+          opencode_env_tip: '环境变量需在启动 OpenCode 服务进程的 Shell 或 .env 中提供（/connect 中保存的密钥优先于环境变量）。',
+          opencode_v1_warn: '注意：OpenCode V1 使用 "plugin" 键与 [package, options] 元组语法；opencode-search-plugin 主要面向 OpenCode V2 插件 API，请确认宿主版本兼容性。',
+          cli_tip: 'CLI 命令独立于 OpenChamber / OpenCode 配置文件，用于通过终端安装、升级、校验与卸载插件。',
+          btn_copy_env: '复制环境变量',
+          preset_zero: '免 Key 起步',
+          preset_cn: '国内开发者',
+          preset_global: '国际深度检索',
+          preset_reset: '重置默认',
+          kpi_active: '候选池',
+          kpi_env: '自定义变量',
+          kpi_issues: '校验',
+          sec1_title: '安装来源与版本锁定',
+          sec1_desc: '选择插件包来源与版本。推荐使用 npm 并锁定版本号，确保构建可复现。',
+          src_npm_desc: '不可变发布包（推荐）',
+          src_gh_desc: 'guotree/opencode-search-plugin',
+          src_local: '本地文件',
+          src_local_desc: '单个独立 .ts 文件路径',
+          sec2_title: '搜索路由策略 (websearch.provider)',
+          sec2_desc: '跳过 OpenCode 首次搜索的选择提示，控制多源回退或固定单一引擎。',
+          route_random_desc: '会话内随机挑选，遇 429 自动切换',
+          route_fixed: '固定单一',
+          route_fixed_desc: '锁定指定 ID，失败不自动切换',
+          route_false_desc: '完全关闭联网搜索',
+          route_omit: '不输出字段',
+          route_omit_desc: '保留宿主默认交互提示',
+          sec3_title: 'Provider 候选池与过滤规则',
+          sec3_desc: '生效集合 = enable − disable。重叠项以 disable 优先；点击任意行可展开该 Provider 的环境变量参数。',
+          fm_none: '不过滤',
+          fm_none_desc: '注册全部 25 个服务',
+          fm_dis_desc: '黑名单排除指定服务',
+          fm_en_desc: '白名单仅注册勾选服务',
+          fm_both_desc: '同时配置并自动校验冲突',
+          cat_all: '全部 (25)',
+          cat_free: '免 Key (3)',
+          cat_key: '需 Key (22)',
+          cat_exp: '实验性 (2)',
+          cat_mod: '已改参数',
+          val_title: '实时校验与生效摘要',
+          pool_title: '生效候选池',
+          import_title: '导入现有 JSON / JSONC 配置',
+          import_desc: '粘贴 opencode.json(c)、OpenChamber 插件条目 { "package", "options" } 或纯 options 对象 { "enable", "disable" }。',
+          tokens_title: '设计系统规范 — Swiss International × Claude Code',
+          tokens_desc: '基于瑞士国际主义网格秩序与 Claude Code 暖纸色调构建的 Token 体系，统一 0px 锐利圆角与 1px 结构线。',
+          badge_free: '免 Key',
+          badge_key: '需 Key',
+          badge_exp: '实验性',
+          badge_active: '生效',
+          badge_excluded: '排除',
+          badge_conflict: '冲突',
+          lbl_version: '锁定版本号 (可选)',
+          lbl_tag: '锁定 Git Tag (可选)',
+          lbl_local_path: '本地插件文件路径',
+          lbl_fixed_provider: '固定使用的 Provider ID',
+          lbl_api_key: 'API Key（环境变量兜底 / 建议优先使用 /connect）',
+          lbl_cache_ttl: '缓存有效期 ms (0=禁用)',
+          lbl_timeout: '请求超时 ms (0=无限制)',
+          opt_only: '仅输出 options 对象',
+          opt_comments: '包含 JSONC 注释',
+          opt_include_defaults: '包含默认变量',
+          opt_include_keys: '输出 API Key 占位符',
+          opt_shell_fmt: '格式',
+          toast_copied: '已复制到剪贴板',
+          toast_downloaded: '配置文件已下载',
+          toast_preset: '已应用预设：',
+          toast_imported: '已成功解析并导入配置',
+          toast_reset: '已重置为默认配置',
+          search_ph: '搜索名称、ID 或环境变量…',
+          params_btn: '参数',
+          common_cfg: '通用配置（缓存 / 超时）',
+          spec_cfg: '专属配置项',
+          reveal: '显示',
+          hide: '隐藏',
+          all_clear: '配置校验通过，可直接粘贴至 OpenChamber 或 opencode.json(c)。',
+          select_all_dis: '排除当前筛选',
+          clear_all_dis: '取消当前排除',
+          select_all_en: '启用当前筛选',
+          clear_all_en: '取消当前启用',
+          no_match: '没有匹配的 Provider，请调整搜索词或筛选标签。',
+          empty_env: '# 当前没有需要覆盖的环境变量或 API Key。\n# AnySearch、Keenable、You.com 免 Key 开箱即用。'
+        },
+        en: {
+          btn_tokens: 'Design Tokens',
+          btn_import: 'Import JSON',
+          btn_copy: 'Copy Config',
+          btn_download: 'Download',
+          btn_collapse: 'Collapse All',
+          btn_cancel: 'Cancel',
+          btn_close: 'Close',
+          btn_apply_import: 'Parse & Load',
+          mobile_config: 'Configure',
+          mobile_output: 'Output',
+          presets_label: 'Presets',
+          preset_custom: 'Custom',
+          repo_link: 'GitHub Repo ↗',
+          oc_env_title: 'Environment Variables (Synced)',
+          oc_env_tip: 'Tip: Add these environment variables in the OpenChamber General Settings UI (refer to the OpenChamber configuration screen for exact entry).',
+          opencode_env_tip: 'Export these environment variables in the shell or .env launching OpenCode (/connect credentials override env vars).',
+          opencode_v1_warn: 'Note: OpenCode V1 uses the singular "plugin" key with [package, options] tuples; opencode-search-plugin targets the OpenCode V2 plugin API—verify host compatibility.',
+          cli_tip: 'CLI commands are independent of OpenChamber / OpenCode config files and manage plugin install, update, diagnostics, and removal.',
+          btn_copy_env: 'Copy Env',
+          preset_zero: 'Zero-Key Starter',
+          preset_cn: 'China Dev Stack',
+          preset_global: 'Global Research',
+          preset_reset: 'Reset',
+          kpi_active: 'Pool',
+          kpi_env: 'Env Vars',
+          kpi_issues: 'Issues',
+          sec1_title: 'Plugin Source & Version Pinning',
+          sec1_desc: 'Choose installation source. Pinning an immutable npm version is recommended.',
+          src_npm_desc: 'Immutable package (recommended)',
+          src_gh_desc: 'guotree/opencode-search-plugin',
+          src_local: 'Local File',
+          src_local_desc: 'Standalone single .ts file path',
+          sec2_title: 'Search Routing (websearch.provider)',
+          sec2_desc: 'Skip the first-search prompt by setting random, a fixed provider ID, or false.',
+          route_random_desc: 'Pick per session; switch on HTTP 429',
+          route_fixed: 'Fixed Provider',
+          route_fixed_desc: 'Pin one ID; no automatic fallback',
+          route_false_desc: 'Disable web search completely',
+          route_omit: 'Omit Field',
+          route_omit_desc: 'Keep host default prompt',
+          sec3_title: 'Provider Pool & Filter Rules',
+          sec3_desc: 'Active set = enable − disable. Disable wins on overlap. Click any row to configure its env vars.',
+          fm_none: 'No Filter',
+          fm_none_desc: 'Register all 25 providers',
+          fm_dis_desc: 'Deny-list excluded IDs',
+          fm_en_desc: 'Allow-list selected IDs',
+          fm_both_desc: 'Combine both with conflict check',
+          cat_all: 'All (25)',
+          cat_free: 'No-Key (3)',
+          cat_key: 'API Key (22)',
+          cat_exp: 'Experimental (2)',
+          cat_mod: 'Modified',
+          val_title: 'Live Validation & Active Summary',
+          pool_title: 'Effective Pool',
+          import_title: 'Import Existing JSON / JSONC Config',
+          import_desc: 'Paste opencode.json(c), an OpenChamber plugin entry { "package", "options" }, or raw { "enable", "disable" }.',
+          tokens_title: 'Design System — Swiss International × Claude Code',
+          tokens_desc: 'Token specification pairing Swiss grid precision with Claude Code warm parchment palette, 0px sharp radii, and 1px rules.',
+          badge_free: 'No-Key',
+          badge_key: 'Key Req',
+          badge_exp: 'Exp',
+          badge_active: 'Active',
+          badge_excluded: 'Excluded',
+          badge_conflict: 'Overlap',
+          lbl_version: 'Pin Version (optional)',
+          lbl_tag: 'Pin Git Tag (optional)',
+          lbl_local_path: 'Local Plugin File Path',
+          lbl_fixed_provider: 'Pinned Provider ID',
+          lbl_api_key: 'API Key (env fallback; /connect takes precedence)',
+          lbl_cache_ttl: 'Cache TTL ms (0=disable)',
+          lbl_timeout: 'Timeout ms (0=no limit)',
+          opt_only: 'options object only',
+          opt_comments: 'JSONC comments',
+          opt_include_defaults: 'Include defaults',
+          opt_include_keys: 'Include API key placeholders',
+          opt_shell_fmt: 'Format',
+          toast_copied: 'Copied to clipboard',
+          toast_downloaded: 'Config file downloaded',
+          toast_preset: 'Applied preset: ',
+          toast_imported: 'Configuration imported',
+          toast_reset: 'Reset to defaults',
+          search_ph: 'Search name, ID, or env var…',
+          params_btn: 'Config',
+          common_cfg: 'Common Options (Cache / Timeout)',
+          spec_cfg: 'Provider-Specific Options',
+          reveal: 'Show',
+          hide: 'Hide',
+          all_clear: 'All checks passed. Ready to paste into OpenChamber or opencode.json(c).',
+          select_all_dis: 'Disable Filtered',
+          clear_all_dis: 'Un-disable Filtered',
+          select_all_en: 'Enable Filtered',
+          clear_all_en: 'Un-enable Filtered',
+          no_match: 'No matching providers. Try a different search or filter.',
+          empty_env: '# No environment variable overrides configured.\n# AnySearch, Keenable, and You.com work out of the box without API keys.'
+        }
+      };
+
+      /* =====================================================================
+         3. APPLICATION STATE
+         ===================================================================== */
+      function defaultState() {
+        return {
+          lang: 'zh',
+          theme: 'light',
+          source: 'npm',
+          npmVersion: '',
+          ghTag: '',
+          localPath: './plugins/brave-search.ts',
+          routing: 'random',
+          fixedProvider: 'osp-anysearch',
+          filterMode: 'none', // none | disable | enable | both
+          enableList: [],
+          disableList: [],
+          envValues: {}, // envName -> string | number | boolean
+          apiKeys: {},   // providerId -> string
+          keyReveal: {}, // providerId -> bool
+          expanded: {},  // providerId -> bool
+          search: '',
+          category: 'all',
+          activePreset: 'custom', // custom | zero_key | china_dev | global_research
+          outputTab: 'openchamber', // openchamber | opencode | cli
+          opencodeVersion: 'v2', // v2 | v1
+          optionsOnly: true,
+          jsoncComments: true,
+          includeDefaults: false,
+          includeKeyPlaceholders: true,
+          envFormat: 'dotenv', // dotenv | sh | ps1
+          mobileView: 'config'
+        };
+      }
+
+      let state = defaultState();
+
+      try {
+        const savedTheme = localStorage.getItem('osp_cfg_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') state.theme = savedTheme;
+        const savedLang = localStorage.getItem('osp_cfg_lang');
+        if (savedLang === 'zh' || savedLang === 'en') state.lang = savedLang;
+      } catch (e) {}
+
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.zh[key] || key;
+      }
+
+      /* =====================================================================
+         4. VALIDATION & COMPUTED HELPERS
+         ===================================================================== */
+      function getPackageSpecifier() {
+        if (state.source === 'npm') {
+          const v = state.npmVersion.trim().replace(/^@/, '');
+          return v ? `${PLUGIN_PKG}@${v}` : PLUGIN_PKG;
+        }
+        if (state.source === 'github') {
+          const tag = state.ghTag.trim().replace(/^#/, '');
+          return tag ? `${PLUGIN_GH}#${tag}` : PLUGIN_GH;
+        }
+        return state.localPath.trim() || './plugins/brave-search.ts';
+      }
+
+      function computePool() {
+        const allIds = PROVIDERS.map(p => p.id);
+        const enSet = new Set(state.enableList);
+        const disSet = new Set(state.disableList);
+        let active = [];
+        let overlaps = [];
+
+        if (state.filterMode === 'none') {
+          active = allIds.slice();
+        } else if (state.filterMode === 'disable') {
+          active = allIds.filter(id => !disSet.has(id));
+        } else if (state.filterMode === 'enable') {
+          active = allIds.filter(id => enSet.has(id));
+        } else if (state.filterMode === 'both') {
+          overlaps = allIds.filter(id => enSet.has(id) && disSet.has(id));
+          active = allIds.filter(id => enSet.has(id) && !disSet.has(id));
+        }
+        return { active, activeSet: new Set(active), overlaps, enSet, disSet };
+      }
+
+      function getProviderDefaultTimeout(p) {
+        if (p.id === 'osp-jina' && Boolean(state.envValues['JINA_INCLUDE_CONTENT'])) {
+          return 60000;
+        }
+        return 25000;
+      }
+
+      function getModifiedEnvEntries(includeDefaults) {
+        const entries = [];
+        for (const p of PROVIDERS) {
+          // API key
+          const keyVal = (state.apiKeys[p.id] || '').trim();
+          if (keyVal) {
+            entries.push({ provider: p, env: p.keyEnv, val: keyVal, isKey: true, isDefault: false });
+          } else if (state.includeKeyPlaceholders && computePool().activeSet.has(p.id) && !p.anon) {
+            // Only emit placeholder in env tab if user checks option AND provider is in active pool (limit noise if all 25 active)
+            if (state.filterMode !== 'none' || state.routing === 'fixed' && state.fixedProvider === p.id) {
+              entries.push({ provider: p, env: p.keyEnv, val: '', isKey: true, placeholder: true });
+            }
+          }
+
+          // Common TTL & TIMEOUT
+          const ttlEnv = `${p.prefix}_CACHE_TTL`;
+          const ttlRaw = state.envValues[ttlEnv];
+          const ttlVal = ttlRaw === undefined || ttlRaw === '' ? 600000 : Number(ttlRaw);
+          if (ttlVal !== 600000 || (includeDefaults && state.expanded[p.id])) {
+            entries.push({ provider: p, env: ttlEnv, val: String(ttlRaw === undefined || ttlRaw === '' ? 600000 : ttlRaw), isDefault: ttlVal === 600000 });
+          }
+
+          const toEnv = `${p.prefix}_TIMEOUT`;
+          const defTo = getProviderDefaultTimeout(p);
+          const toRaw = state.envValues[toEnv];
+          const toVal = toRaw === undefined || toRaw === '' ? defTo : Number(toRaw);
+          if (toVal !== defTo || (includeDefaults && state.expanded[p.id])) {
+            entries.push({ provider: p, env: toEnv, val: String(toRaw === undefined || toRaw === '' ? defTo : toRaw), isDefault: toVal === defTo });
+          }
+
+          // Provider-specific fields
+          for (const f of p.fields) {
+            const raw = state.envValues[f.env];
+            if (f.type === 'bool') {
+              const b = raw === undefined ? f.def : Boolean(raw);
+              if (b !== f.def || (includeDefaults && state.expanded[p.id])) {
+                entries.push({ provider: p, env: f.env, val: b ? 'true' : 'false', isDefault: b === f.def });
+              }
+            } else if (f.type === 'number') {
+              const isSet = raw !== undefined && raw !== '';
+              const n = isSet ? Number(raw) : f.def;
+              if ((isSet && n !== f.def) || (includeDefaults && state.expanded[p.id])) {
+                entries.push({ provider: p, env: f.env, val: String(n), isDefault: n === f.def });
+              }
+            } else {
+              const s = raw === undefined ? String(f.def) : String(raw).trim();
+              if (s !== String(f.def) && s !== '') {
+                entries.push({ provider: p, env: f.env, val: s, isDefault: false });
+              } else if (includeDefaults && state.expanded[p.id] && f.def !== '') {
+                entries.push({ provider: p, env: f.env, val: String(f.def), isDefault: true });
+              }
+            }
+          }
+        }
+        return entries;
+      }
+
+      function countProviderModified(p) {
+        let c = 0;
+        if ((state.apiKeys[p.id] || '').trim()) c++;
+        const ttl = state.envValues[`${p.prefix}_CACHE_TTL`];
+        if (ttl !== undefined && ttl !== '' && Number(ttl) !== 600000) c++;
+        const to = state.envValues[`${p.prefix}_TIMEOUT`];
+        if (to !== undefined && to !== '' && Number(to) !== getProviderDefaultTimeout(p)) c++;
+        for (const f of p.fields) {
+          const raw = state.envValues[f.env];
+          if (f.type === 'bool' && raw !== undefined && Boolean(raw) !== f.def) c++;
+          else if (f.type === 'number' && raw !== undefined && raw !== '' && Number(raw) !== f.def) c++;
+          else if ((f.type === 'text' || f.type === 'select') && raw !== undefined && String(raw).trim() !== String(f.def)) c++;
+        }
+        return c;
+      }
+
+      function validateAll() {
+        const issues = []; // { level: 'err'|'warn', msg, fieldEnv? }
+        const fieldMsgs = {}; // env -> { level, msg }
+        const zh = state.lang === 'zh';
+        const pool = computePool();
+
+        // 01 Source validation
+        if (state.source === 'npm' && state.npmVersion.trim()) {
+          const v = state.npmVersion.trim().replace(/^@/, '');
+          if (!/^\d+\.\d+\.\d+(-[A-Za-z0-9.-]+)?$/.test(v)) {
+            issues.push({
+              level: 'warn',
+              msg: zh ? `npm 版本号 "${v}" 非标准 SemVer 格式（示例：4.8.0）` : `npm version "${v}" is not strict SemVer (e.g. 4.8.0)`
+            });
+          }
+        }
+        if (state.source === 'local') {
+          const lp = state.localPath.trim();
+          if (!lp) {
+            issues.push({
+              level: 'err',
+              msg: zh ? '本地插件文件路径不能为空' : 'Local plugin file path cannot be empty'
+            });
+          } else if (!/\.(ts|js|mjs)$/.test(lp)) {
+            issues.push({
+              level: 'warn',
+              msg: zh ? `本地路径 "${lp}" 建议指向 .ts / .js 文件` : `Local path "${lp}" should point to a .ts / .js file`
+            });
+          }
+        }
+
+        // 02/03 Pool validation
+        if (pool.active.length === 0 && state.routing !== 'false') {
+          issues.push({
+            level: 'err',
+            msg: zh ? '当前候选池为空！没有任何 Provider 会被注册。' : 'Effective provider pool is empty. No providers will be registered.'
+          });
+        }
+        if (pool.overlaps.length > 0) {
+          issues.push({
+            level: 'warn',
+            msg: zh
+              ? `enable 与 disable 存在 ${pool.overlaps.length} 个重叠项（disable 优先排除）：${pool.overlaps.join(', ')}`
+              : `${pool.overlaps.length} overlap(s) between enable & disable (disable wins): ${pool.overlaps.join(', ')}`
+          });
+        }
+        if (state.routing === 'fixed') {
+          if (!pool.activeSet.has(state.fixedProvider)) {
+            issues.push({
+              level: 'err',
+              msg: zh
+                ? `固定路由目标 "${state.fixedProvider}" 不在当前生效候选池中`
+                : `Pinned provider "${state.fixedProvider}" is excluded from the active pool`
+            });
+          }
+          const fp = PROVIDER_MAP[state.fixedProvider];
+          if (fp && fp.experimental) {
+            issues.push({
+              level: 'warn',
+              msg: zh
+                ? `${fp.name} 标记为实验性（Coding Plan 客户端条款待确认，消耗套餐共享积分）`
+                : `${fp.name} is experimental (Coding Plan client terms unconfirmed; uses shared credits)`
+            });
+          }
+        }
+
+        // Experimental providers in whitelist
+        if (state.filterMode === 'enable' || state.filterMode === 'both') {
+          const activeExp = pool.active.filter(id => PROVIDER_MAP[id] && PROVIDER_MAP[id].experimental);
+          if (activeExp.length > 0 && state.routing !== 'fixed') {
+            issues.push({
+              level: 'warn',
+              msg: zh
+                ? `白名单包含实验性 Provider：${activeExp.join(', ')}`
+                : `Active pool includes experimental provider(s): ${activeExp.join(', ')}`
+            });
+          }
+        }
+
+        // 04 Provider field validations
+        for (const p of PROVIDERS) {
+          const ttlEnv = `${p.prefix}_CACHE_TTL`;
+          const ttlRaw = state.envValues[ttlEnv];
+          if (ttlRaw !== undefined && ttlRaw !== '') {
+            const n = Number(ttlRaw);
+            if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) {
+              const msg = zh ? `${ttlEnv} 必须为 ≥ 0 的整数毫秒` : `${ttlEnv} must be an integer ≥ 0 ms`;
+              fieldMsgs[ttlEnv] = { level: 'err', msg };
+              issues.push({ level: 'err', msg });
+            }
+          }
+          const toEnv = `${p.prefix}_TIMEOUT`;
+          const toRaw = state.envValues[toEnv];
+          if (toRaw !== undefined && toRaw !== '') {
+            const n = Number(toRaw);
+            if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) {
+              const msg = zh ? `${toEnv} 必须为 ≥ 0 的整数毫秒` : `${toEnv} must be an integer ≥ 0 ms`;
+              fieldMsgs[toEnv] = { level: 'err', msg };
+              issues.push({ level: 'err', msg });
+            }
+          }
+
+          for (const f of p.fields) {
+            const raw = state.envValues[f.env];
+            if (raw === undefined || raw === '') continue;
+            if (f.type === 'number') {
+              const n = Number(raw);
+              if (!Number.isFinite(n) || !Number.isInteger(n)) {
+                const msg = zh ? `${f.env} 必须为整数` : `${f.env} must be an integer`;
+                fieldMsgs[f.env] = { level: 'err', msg };
+                issues.push({ level: 'err', msg });
+              } else if (f.min !== undefined && n < f.min) {
+                const msg = zh ? `${f.env} 最小值为 ${f.min}` : `${f.env} minimum is ${f.min}`;
+                fieldMsgs[f.env] = { level: 'err', msg };
+                issues.push({ level: 'err', msg });
+              } else if (f.max !== undefined && n > f.max) {
+                const msg = zh ? `${f.env} 最大值为 ${f.max}` : `${f.env} maximum is ${f.max}`;
+                fieldMsgs[f.env] = { level: 'err', msg };
+                issues.push({ level: 'err', msg });
+              }
+            } else if (f.type === 'text' && f.pattern) {
+              const s = String(raw).trim();
+              if (s && !f.pattern.test(s)) {
+                const msg = zh ? `${f.env} 格式无效：${s}` : `${f.env} format invalid: ${s}`;
+                fieldMsgs[f.env] = { level: 'err', msg };
+                issues.push({ level: 'err', msg });
+              }
+            }
+          }
+
+          // Cross-field rules
+          if (p.id === 'osp-kagi') {
+            if ((state.envValues['KAGI_LENS'] || '').trim() && (state.envValues['KAGI_RECENT'] || '').trim()) {
+              const msg = zh ? 'KAGI_LENS 已设置，KAGI_RECENT 将被忽略' : 'KAGI_RECENT is ignored when KAGI_LENS is set';
+              fieldMsgs['KAGI_RECENT'] = { level: 'warn', msg };
+              issues.push({ level: 'warn', msg });
+            }
+          }
+          if (p.id === 'osp-perplexity') {
+            const st = state.envValues['PERPLEXITY_SEARCH_TYPE'] || '';
+            const num = Number(state.envValues['PERPLEXITY_MAX_RESULTS']);
+            if (num > 20 && st !== 'people') {
+              const msg = zh ? '非 people 模式下 PERPLEXITY_MAX_RESULTS 上限为 20' : 'PERPLEXITY_MAX_RESULTS max is 20 unless search_type=people';
+              fieldMsgs['PERPLEXITY_MAX_RESULTS'] = { level: 'err', msg };
+              issues.push({ level: 'err', msg });
+            }
+          }
+          if (p.id === 'osp-zhipu') {
+            const eng = state.envValues['ZHIPU_ENGINE'] || 'search_std';
+            const cnt = state.envValues['ZHIPU_COUNT'];
+            if (cnt !== undefined && cnt !== '' && Number(cnt) !== 10) {
+              if (eng === 'search_pro_quark') {
+                const msg = zh ? 'search_pro_quark 不发送 ZHIPU_COUNT' : 'ZHIPU_COUNT is not sent for search_pro_quark';
+                fieldMsgs['ZHIPU_COUNT'] = { level: 'warn', msg };
+                issues.push({ level: 'warn', msg });
+              } else if (eng === 'search_pro_sogou' && ![10, 20, 30, 40, 50].includes(Number(cnt))) {
+                const msg = zh ? 'search_pro_sogou 会将 ZHIPU_COUNT 取整到 10/20/30/40/50' : 'ZHIPU_COUNT is rounded to 10/20/30/40/50 for search_pro_sogou';
+                fieldMsgs['ZHIPU_COUNT'] = { level: 'warn', msg };
+                issues.push({ level: 'warn', msg });
+              }
+            }
+          }
+          if (p.id === 'osp-anysearch') {
+            const tag = (state.envValues['ANYSEARCH_TAG'] || '').trim();
+            if (tag && (tag === 'code.doc' || tag.startsWith('finance.'))) {
+              const msg = zh ? `ANYSEARCH_TAG="${tag}" 需要必填参数，当前插件无 params 通道可能返回 HTTP 400` : `Tag "${tag}" requires extra params not supported by plugin (HTTP 400)`;
+              fieldMsgs['ANYSEARCH_TAG'] = { level: 'warn', msg };
+              issues.push({ level: 'warn', msg });
+            }
+          }
+          if (p.id === 'osp-yuanbao') {
+            const site = (state.envValues['YUANBAO_SITE'] || '').trim();
+            if (site && /^https?:\/\//.test(site)) {
+              const msg = zh ? 'YUANBAO_SITE 不应包含 http(s):// 协议前缀' : 'YUANBAO_SITE must not include http(s):// protocol';
+              fieldMsgs['YUANBAO_SITE'] = { level: 'err', msg };
+              issues.push({ level: 'err', msg });
+            }
+            if (site && site.startsWith('exclude:')) {
+              const parts = site.slice(8).split('|').filter(Boolean);
+              if (parts.length > 5) {
+                const msg = zh ? 'YUANBAO_SITE exclude 最多支持 5 个域名' : 'YUANBAO_SITE exclude supports at most 5 domains';
+                fieldMsgs['YUANBAO_SITE'] = { level: 'err', msg };
+                issues.push({ level: 'err', msg });
+              }
+            }
+          }
+          if (p.id === 'osp-jina') {
+            if (state.envValues['JINA_INCLUDE_CONTENT'] && (state.envValues['JINA_TIMEOUT'] !== undefined && state.envValues['JINA_TIMEOUT'] !== '' && Number(state.envValues['JINA_TIMEOUT']) > 0 && Number(state.envValues['JINA_TIMEOUT']) < 30000)) {
+              const msg = zh ? '开启整页抓取时建议将 JINA_TIMEOUT 设为 60000ms' : 'Consider 60000ms timeout when JINA_INCLUDE_CONTENT=true';
+              fieldMsgs['JINA_TIMEOUT'] = { level: 'warn', msg };
+              issues.push({ level: 'warn', msg });
+            }
+          }
+        }
+
+        return { issues, fieldMsgs, pool };
+      }
+
+      /* =====================================================================
+         5. OUTPUT GENERATORS & SYNTAX HIGHLIGHTING
+         ===================================================================== */
+      function buildOptionsObj() {
+        const opts = {};
+        if ((state.filterMode === 'enable' || state.filterMode === 'both') && state.enableList.length > 0) {
+          opts.enable = state.enableList.slice();
+        }
+        if ((state.filterMode === 'disable' || state.filterMode === 'both') && state.disableList.length > 0) {
+          opts.disable = state.disableList.slice();
+        }
+        return opts;
+      }
+
+      function generateEnvText() {
+        const entries = getModifiedEnvEntries(state.includeDefaults);
+        if (entries.length === 0) return t('empty_env');
+        const lines = [];
+        let lastPid = null;
+        for (const e of entries) {
+          if (e.provider.id !== lastPid) {
+            if (lastPid !== null) lines.push('');
+            lines.push(`# ${e.provider.name} (${e.provider.id})`);
+            lastPid = e.provider.id;
+          }
+          const val = e.placeholder ? 'YOUR_API_KEY_HERE' : e.val;
+          if (state.envFormat === 'dotenv') {
+            lines.push(`${e.env}=${val}`);
+          } else if (state.envFormat === 'sh') {
+            lines.push(`export ${e.env}="${val.replace(/"/g, '\\"')}"`);
+          } else {
+            lines.push(`$env:${e.env}="${val.replace(/"/g, '`"')}"`);
+          }
+        }
+        return lines.join('\n');
+      }
+
+      function generateRawOutput() {
+        const spec = getPackageSpecifier();
+        const opts = buildOptionsObj();
+        const hasOpts = Object.keys(opts).length > 0;
+        const pool = computePool();
+
+        if (state.outputTab === 'openchamber') {
+          if (state.optionsOnly) {
+            return JSON.stringify(opts, null, 2);
+          }
+          if (!hasOpts) {
+            return JSON.stringify({ package: spec }, null, 2);
+          }
+          return JSON.stringify({ package: spec, options: opts }, null, 2);
+        }
+
+        if (state.outputTab === 'opencode') {
+          const obj = { $schema: SCHEMA_URL };
+          if (state.routing === 'random') obj.websearch = { provider: 'random' };
+          else if (state.routing === 'fixed') obj.websearch = { provider: state.fixedProvider };
+          else if (state.routing === 'false') obj.websearch = { provider: false };
+
+          if (state.opencodeVersion === 'v1') {
+            if (!hasOpts) {
+              obj.plugin = [spec];
+            } else {
+              obj.plugin = [[spec, opts]];
+            }
+          } else {
+            if (!hasOpts) {
+              obj.plugins = [spec];
+            } else {
+              obj.plugins = [{ package: spec, options: opts }];
+            }
+          }
+
+          let text = JSON.stringify(obj, null, 2);
+          if (state.jsoncComments) {
+            const zh = state.lang === 'zh';
+            const verLabel = state.opencodeVersion === 'v1' ? 'OpenCode V1 (plugin tuple)' : 'OpenCode V2 (plugins object)';
+            const header = [
+              `// opencode-search-plugin v${PLUGIN_VER} — ${verLabel}`,
+              zh
+                ? `// 生效候选池 (${pool.active.length}/25): ${pool.active.slice(0, 6).join(', ')}${pool.active.length > 6 ? ' ...' : ''}`
+                : `// Active pool (${pool.active.length}/25): ${pool.active.slice(0, 6).join(', ')}${pool.active.length > 6 ? ' ...' : ''}`
+            ];
+            if (pool.overlaps.length > 0) {
+              header.push(zh
+                ? `// 警告: 重叠项以 disable 优先 -> ${pool.overlaps.join(', ')}`
+                : `// Warning: overlap resolved in favor of disable -> ${pool.overlaps.join(', ')}`);
+            }
+            text = header.join('\n') + '\n' + text;
+          }
+          return text;
+        }
+
+        // CLI tab
+        const zh = state.lang === 'zh';
+        if (state.source === 'local') {
+          return [
+            zh ? '# 1. 将单个 .ts 插件文件复制到自动发现目录：' : '# 1. Copy standalone .ts plugin file to auto-discovery dir:',
+            '~/.config/opencode/plugins/        # ' + (zh ? '全局' : 'global'),
+            '<project>/.opencode/plugins/       # ' + (zh ? '项目级' : 'project'),
+            '',
+            zh ? '# 2. 若需手动重载：' : '# 2. Reload inside OpenCode if needed:',
+            '/reload',
+            '',
+            zh ? '# 3. 验证已加载插件与搜索池：' : '# 3. Verify loaded plugin & active search pool:',
+            'opencode plugin list',
+            'opencode api get "/api/websearch/provider"'
+          ].join('\n');
+        }
+        return [
+          zh ? '# 安装 / 锁定版本' : '# Install / pin version',
+          `opencode plugin add ${spec}`,
+          '',
+          zh ? '# 检查更新与升级' : '# Check & update',
+          'opencode plugin check',
+          `opencode plugin update ${spec}`,
+          '',
+          zh ? '# 验证加载状态与候选池' : '# Verify status & active pool',
+          'opencode plugin list',
+          'opencode api get "/api/websearch/provider"',
+          '',
+          zh ? '# 卸载（不清除 /connect 中的密钥）' : '# Uninstall (preserves /connect credentials)',
+          `opencode plugin remove ${spec}`
+        ].join('\n');
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function highlightCode(text, tab) {
+        if (tab === 'openchamber' || tab === 'opencode') {
+          return text.split('\n').map(line => {
+            if (/^\s*\/\//.test(line)) {
+              return `<span class="syn-cmt">${escapeHtml(line)}</span>`;
+            }
+            return escapeHtml(line)
+              .replace(/(&quot;|")([^"\\]*(?:\\.[^"\\]*)*)\1(\s*:)/g, '<span class="syn-key">"$2"</span>$3')
+              .replace(/:\s*(&quot;|")([^"\\]*(?:\\.[^"\\]*)*)\1/g, ': <span class="syn-str">"$2"</span>')
+              .replace(/(^\s*|\[\s*|,\s*)("([^"\\]*(?:\\.[^"\\]*)*)")(?=\s*[,\]])/g, '$1<span class="syn-str">$2</span>')
+              .replace(/\b(true|false|null)\b/g, '<span class="syn-bool">$1</span>')
+              .replace(/:\s*(-?\d+)/g, ': <span class="syn-num">$1</span>');
+          }).join('\n');
+        }
+        return text.split('\n').map(line => {
+          if (/^\s*#/.test(line)) return `<span class="syn-cmt">${escapeHtml(line)}</span>`;
+          if (tab === 'env') {
+            const m = line.match(/^(export\s+|\$env:)?([A-Z0-9_]+)=(.*)$/);
+            if (m) {
+              return `${m[1] ? `<span class="syn-bool">${escapeHtml(m[1])}</span>` : ''}<span class="syn-key">${escapeHtml(m[2])}</span>=<span class="syn-str">${escapeHtml(m[3])}</span>`;
+            }
+          }
+          if (tab === 'cli' && /^(opencode|\/reload)/.test(line)) {
+            return `<span class="syn-key">${escapeHtml(line)}</span>`;
+          }
+          return escapeHtml(line);
+        }).join('\n');
+      }
+
+      /* =====================================================================
+         6. RENDERING
+         ===================================================================== */
+      function applyI18nStatic() {
+        document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        document.getElementById('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+        document.getElementById('providerSearch').placeholder = t('search_ph');
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const icon = document.getElementById('iconTheme');
+        if (state.theme === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
+      function renderSourceSection() {
+        document.querySelectorAll('#sourceRadios .radio-card').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.source === state.source);
+        });
+        const box = document.getElementById('sourceFields');
+        if (state.source === 'npm') {
+          box.innerHTML = `
+            <div class="field span-2">
+              <label for="inpNpmVer"><span>${t('lbl_version')}</span><span class="var-name mono">${escapeHtml(getPackageSpecifier())}</span></label>
+              <input id="inpNpmVer" class="input mono" type="text" placeholder="4.8.0" value="${escapeHtml(state.npmVersion)}" />
+            </div>`;
+          document.getElementById('inpNpmVer').addEventListener('input', e => {
+            state.npmVersion = e.target.value;
+            markCustomPreset();
+            const lbl = box.querySelector('.var-name');
+            if (lbl) lbl.textContent = getPackageSpecifier();
+            renderRightAndKPI();
+          });
+        } else if (state.source === 'github') {
+          box.innerHTML = `
+            <div class="field span-2">
+              <label for="inpGhTag"><span>${t('lbl_tag')}</span><span class="var-name mono">${escapeHtml(getPackageSpecifier())}</span></label>
+              <input id="inpGhTag" class="input mono" type="text" placeholder="v4.8.0" value="${escapeHtml(state.ghTag)}" />
+            </div>`;
+          document.getElementById('inpGhTag').addEventListener('input', e => {
+            state.ghTag = e.target.value;
+            markCustomPreset();
+            const lbl = box.querySelector('.var-name');
+            if (lbl) lbl.textContent = getPackageSpecifier();
+            renderRightAndKPI();
+          });
+        } else {
+          box.innerHTML = `
+            <div class="field span-2">
+              <label for="inpLocalPath"><span>${t('lbl_local_path')}</span><span class="var-name mono">*.ts</span></label>
+              <input id="inpLocalPath" class="input mono" type="text" placeholder="./plugins/brave-search.ts" value="${escapeHtml(state.localPath)}" />
+            </div>`;
+          document.getElementById('inpLocalPath').addEventListener('input', e => {
+            state.localPath = e.target.value;
+            markCustomPreset();
+            renderRightAndKPI();
+          });
+        }
+      }
+
+      function renderRoutingSection() {
+        document.querySelectorAll('#routingRadios .radio-card').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.routing === state.routing);
+        });
+        const detail = document.getElementById('routingDetail');
+        const pool = computePool();
+        if (state.routing === 'fixed') {
+          const opts = PROVIDERS.map(p => {
+            const excluded = !pool.activeSet.has(p.id);
+            const tag = excluded ? (state.lang === 'zh' ? ' [已排除]' : ' [excluded]') : (p.anon ? (state.lang === 'zh' ? ' [免 Key]' : ' [free]') : '');
+            return `<option value="${p.id}" ${state.fixedProvider === p.id ? 'selected' : ''}>${p.name} (${p.id})${tag}</option>`;
+          }).join('');
+          detail.innerHTML = `
+            <div class="field" style="margin-top:12px;">
+              <label for="selFixed"><span>${t('lbl_fixed_provider')}</span><span class="var-name mono">websearch.provider</span></label>
+              <select id="selFixed" class="select mono ${!pool.activeSet.has(state.fixedProvider) ? 'is-error' : ''}">${opts}</select>
+            </div>`;
+          document.getElementById('selFixed').addEventListener('change', e => {
+            state.fixedProvider = e.target.value;
+            markCustomPreset();
+            renderRoutingSection();
+            renderRightAndKPI();
+          });
+        } else if (state.routing === 'false') {
+          detail.innerHTML = `<div class="callout info">${state.lang === 'zh' ? '已设置为 false，OpenCode 将完全禁用联网搜索。' : 'Set to false — OpenCode will completely disable web search.'}</div>`;
+        } else {
+          detail.innerHTML = '';
+        }
+      }
+
+      function getFilteredProviders() {
+        const q = state.search.trim().toLowerCase();
+        return PROVIDERS.filter(p => {
+          if (state.category === 'free' && !p.anon) return false;
+          if (state.category === 'key' && p.anon) return false;
+          if (state.category === 'exp' && !p.experimental) return false;
+          if (state.category === 'modified' && countProviderModified(p) === 0) return false;
+          if (!q) return true;
+          const hay = `${p.id} ${p.name} ${p.keyEnv} ${p.descZh} ${p.descEn} ${p.fields.map(f => f.env).join(' ')}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function renderProviderList() {
+        document.querySelectorAll('#filterModeRadios .radio-card').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.fmode === state.filterMode);
+        });
+        document.querySelectorAll('#categoryPills .btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cat === state.category);
+        });
+
+        const { fieldMsgs, pool } = validateAll();
+        const filtered = getFilteredProviders();
+        const zh = state.lang === 'zh';
+
+        document.getElementById('visibleCountLabel').textContent = zh
+          ? `显示 ${filtered.length} / 25 个 Provider`
+          : `Showing ${filtered.length} of 25 providers`;
+
+        const btnSel = document.getElementById('btnSelectAllVisible');
+        const btnClr = document.getElementById('btnClearAllVisible');
+        if (state.filterMode === 'none') {
+          btnSel.style.display = 'none';
+          btnClr.style.display = 'none';
+        } else {
+          btnSel.style.display = 'inline-flex';
+          btnClr.style.display = 'inline-flex';
+          btnSel.textContent = state.filterMode === 'disable' ? t('select_all_dis') : t('select_all_en');
+          btnClr.textContent = state.filterMode === 'disable' ? t('clear_all_dis') : t('clear_all_en');
+        }
+
+        const listEl = document.getElementById('providerList');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-secondary);font-size:12.5px;">${t('no_match')}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(p => {
+          const isEn = pool.enSet.has(p.id);
+          const isDis = pool.disSet.has(p.id);
+          const isActive = pool.activeSet.has(p.id);
+          const isOverlap = state.filterMode === 'both' && isEn && isDis;
+          const isExpanded = Boolean(state.expanded[p.id]);
+          const modCount = countProviderModified(p);
+
+          let controlsHtml = '';
+          if (state.filterMode === 'enable' || state.filterMode === 'both') {
+            controlsHtml += `<label class="chk-wrap chk-enable ${isEn ? 'checked' : ''}"><input type="checkbox" data-act="toggle-en" data-id="${p.id}" ${isEn ? 'checked' : ''}/>enable</label>`;
+          }
+          if (state.filterMode === 'disable' || state.filterMode === 'both') {
+            controlsHtml += `<label class="chk-wrap chk-disable ${isDis ? 'checked' : ''}"><input type="checkbox" data-act="toggle-dis" data-id="${p.id}" ${isDis ? 'checked' : ''}/>disable</label>`;
+          }
+          controlsHtml += `<button type="button" class="btn btn-sm ${isExpanded ? 'active' : ''}" data-act="expand" data-id="${p.id}">${t('params_btn')}${modCount ? ` (${modCount})` : ''} ${isExpanded ? '−' : '+'}</button>`;
+
+          let bodyHtml = '';
+          if (isExpanded) {
+            const keyVal = state.apiKeys[p.id] || '';
+            const reveal = Boolean(state.keyReveal[p.id]);
+            const ttlEnv = `${p.prefix}_CACHE_TTL`;
+            const toEnv = `${p.prefix}_TIMEOUT`;
+            const defTo = getProviderDefaultTimeout(p);
+            const ttlVal = state.envValues[ttlEnv] !== undefined ? state.envValues[ttlEnv] : '';
+            const toVal = state.envValues[toEnv] !== undefined ? state.envValues[toEnv] : '';
+            const ttlMsg = fieldMsgs[ttlEnv];
+            const toMsg = fieldMsgs[toEnv];
+
+            const fieldsHtml = p.fields.map(f => {
+              const raw = state.envValues[f.env];
+              const msg = fieldMsgs[f.env];
+              const hint = zh ? f.hintZh : f.hintEn;
+              const lblText = zh ? f.zh : f.en;
+
+              if (f.type === 'bool') {
+                const isOn = raw === undefined ? f.def : Boolean(raw);
+                return `
+                  <div class="field span-2">
+                    <label><span>${lblText}</span><span class="var-name">${f.env}</span></label>
+                    <button type="button" class="toggle-switch ${isOn ? 'on' : ''}" data-env="${f.env}" data-type="bool" style="background:none;border:none;padding:2px 0;text-align:left;">
+                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                      <span class="mono">${isOn ? 'true' : 'false'}</span>
+                    </button>
+                    ${hint ? `<div class="field-hint">${hint}</div>` : ''}
+                    ${msg ? `<div class="field-msg ${msg.level}">${escapeHtml(msg.msg)}</div>` : ''}
+                  </div>`;
+              }
+              if (f.type === 'select') {
+                const cur = raw === undefined ? String(f.def) : String(raw);
+                const optHtml = f.options.map(o => `<option value="${escapeHtml(o)}" ${cur === o ? 'selected' : ''}>${o === '' ? (zh ? '（默认 / 不设置）' : '(default / unset)') : o}</option>`).join('');
+                return `
+                  <div class="field">
+                    <label for="f_${f.env}"><span>${lblText}</span><span class="var-name">${f.env}</span></label>
+                    <select id="f_${f.env}" class="select mono ${msg ? 'is-' + msg.level : ''}" data-env="${f.env}" data-type="select">${optHtml}</select>
+                    ${hint ? `<div class="field-hint">${hint}</div>` : ''}
+                    ${msg ? `<div class="field-msg ${msg.level}">${escapeHtml(msg.msg)}</div>` : ''}
+                  </div>`;
+              }
+              const val = raw === undefined ? '' : String(raw);
+              return `
+                <div class="field">
+                  <label for="f_${f.env}"><span>${lblText}</span><span class="var-name">${f.env}</span></label>
+                  <input id="f_${f.env}" type="${f.type === 'number' ? 'number' : 'text'}" class="input mono ${msg ? 'is-' + msg.level : ''}" data-env="${f.env}" data-type="${f.type}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || String(f.def))}" />
+                  ${hint ? `<div class="field-hint">${hint}</div>` : ''}
+                  ${msg ? `<div class="field-msg ${msg.level}">${escapeHtml(msg.msg)}</div>` : ''}
+                </div>`;
+            }).join('');
+
+            bodyHtml = `
+              <div class="provider-body">
+                <div class="provider-body-meta">
+                  <span><strong class="mono">${p.keyEnv}</strong> — ${p.anon ? (zh ? '可选（免 Key 匿名可用）' : 'Optional (works without key)') : (zh ? '必需（推荐通过 /connect 配置）' : 'Required (/connect recommended)')}</span>
+                  <button type="button" class="btn btn-sm btn-ghost" data-act="reset-provider" data-id="${p.id}">${zh ? '重置此项' : 'Reset'}</button>
+                </div>
+                <div class="field">
+                  <label for="k_${p.id}"><span>${t('lbl_api_key')}</span><span class="var-name">${p.keyEnv}</span></label>
+                  <div class="input-group">
+                    <input id="k_${p.id}" type="${reveal ? 'text' : 'password'}" class="input mono" data-key="${p.id}" value="${escapeHtml(keyVal)}" placeholder="${p.anon ? (zh ? '留空即匿名访问' : 'Leave empty for anonymous tier') : 'sk-...'}" />
+                    <button type="button" class="btn btn-sm" data-act="reveal-key" data-id="${p.id}">${reveal ? t('hide') : t('reveal')}</button>
+                  </div>
+                </div>
+                <div class="eyebrow" style="margin-top:4px;">${t('spec_cfg')}</div>
+                <div class="field-grid">${fieldsHtml}</div>
+                <div class="eyebrow" style="margin-top:4px;">${t('common_cfg')}</div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="f_${ttlEnv}"><span>${t('lbl_cache_ttl')}</span><span class="var-name">${ttlEnv}</span></label>
+                    <input id="f_${ttlEnv}" type="number" class="input mono ${ttlMsg ? 'is-' + ttlMsg.level : ''}" data-env="${ttlEnv}" data-type="number" value="${escapeHtml(String(ttlVal))}" placeholder="600000" />
+                    ${ttlMsg ? `<div class="field-msg ${ttlMsg.level}">${escapeHtml(ttlMsg.msg)}</div>` : ''}
+                  </div>
+                  <div class="field">
+                    <label for="f_${toEnv}"><span>${t('lbl_timeout')}</span><span class="var-name">${toEnv}</span></label>
+                    <input id="f_${toEnv}" type="number" class="input mono ${toMsg ? 'is-' + toMsg.level : ''}" data-env="${toEnv}" data-type="number" value="${escapeHtml(String(toVal))}" placeholder="${defTo}" />
+                    ${toMsg ? `<div class="field-msg ${toMsg.level}">${escapeHtml(toMsg.msg)}</div>` : ''}
+                  </div>
+                </div>
+              </div>`;
+          }
+
+          return `
+            <div class="provider-row ${isExpanded ? 'is-expanded' : ''} ${!isActive ? 'is-excluded' : ''} ${isOverlap ? 'is-conflict' : ''}">
+              <div class="provider-row-head">
+                <div class="provider-main" data-act="expand" data-id="${p.id}">
+                  <div class="provider-title-line">
+                    <span class="provider-name">${p.name}</span>
+                    <span class="provider-id">${p.id}</span>
+                    ${p.anon ? `<span class="badge free">${t('badge_free')}</span>` : `<span class="badge key">${t('badge_key')}</span>`}
+                    ${p.experimental ? `<span class="badge exp">${t('badge_exp')}</span>` : ''}
+                    ${isOverlap ? `<span class="badge err">${t('badge_conflict')}</span>` : (isActive ? `<span class="badge active-state">${t('badge_active')}</span>` : `<span class="badge excluded-state">${t('badge_excluded')}</span>`)}
+                  </div>
+                  <div class="provider-note">${zh ? p.descZh : p.descEn}</div>
+                </div>
+                <div class="provider-controls">${controlsHtml}</div>
+              </div>
+              ${bodyHtml}
+            </div>`;
+        }).join('');
+      }
+
+      function renderPresetButtons() {
+        document.querySelectorAll('#presetGroup [data-preset]').forEach(btn => {
+          const p = btn.dataset.preset;
+          if (p === 'reset') return;
+          btn.classList.toggle('active', p === state.activePreset);
+        });
+      }
+
+      function markCustomPreset() {
+        if (state.activePreset !== 'custom') {
+          state.activePreset = 'custom';
+          renderPresetButtons();
+        }
+      }
+
+      function renderOutputOptionsBar() {
+        const bar = document.getElementById('outputOptions');
+        if (state.outputTab === 'openchamber') {
+          bar.innerHTML = `<label class="inline-check"><input type="checkbox" id="optOnly" ${state.optionsOnly ? 'checked' : ''}/><span>${t('opt_only')}</span></label>`;
+          document.getElementById('optOnly').addEventListener('change', e => {
+            state.optionsOnly = e.target.checked;
+            renderRightAndKPI();
+          });
+        } else if (state.outputTab === 'opencode') {
+          bar.innerHTML = `
+            <div class="seg-group" id="ocVerGroup">
+              <button type="button" class="seg-btn ${state.opencodeVersion === 'v2' ? 'active' : ''}" data-ocver="v2">V2 (plugins)</button>
+              <button type="button" class="seg-btn ${state.opencodeVersion === 'v1' ? 'active' : ''}" data-ocver="v1">V1 (plugin)</button>
+            </div>
+            <label class="inline-check"><input type="checkbox" id="optCmt" ${state.jsoncComments ? 'checked' : ''}/><span>${t('opt_comments')}</span></label>`;
+          document.querySelectorAll('#ocVerGroup [data-ocver]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.opencodeVersion = btn.dataset.ocver;
+              renderOutputOptionsBar();
+              renderRightAndKPI();
+            });
+          });
+          document.getElementById('optCmt').addEventListener('change', e => {
+            state.jsoncComments = e.target.checked;
+            renderRightAndKPI();
+          });
+        } else {
+          bar.innerHTML = `<span class="field-hint mono">${escapeHtml(getPackageSpecifier())}</span>`;
+        }
+      }
+
+      function renderSyncedEnvPanel() {
+        const panel = document.getElementById('syncedEnvPanel');
+        if (state.outputTab === 'cli') {
+          panel.style.display = 'none';
+          panel.innerHTML = '';
+          return;
+        }
+        panel.style.display = 'block';
+        const isOC = state.outputTab === 'openchamber';
+        const envRaw = generateEnvText();
+        const envHighlighted = highlightCode(envRaw, 'env');
+        panel.innerHTML = `
+          <div class="oc-split-head">
+            <span class="eyebrow">${t('oc_env_title')}</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select id="selEnvFmt" class="select mono" style="width:auto;padding:2px 6px;font-size:11px;">
+                <option value="dotenv" ${state.envFormat === 'dotenv' ? 'selected' : ''}>.env</option>
+                <option value="sh" ${state.envFormat === 'sh' ? 'selected' : ''}>bash / zsh</option>
+                <option value="ps1" ${state.envFormat === 'ps1' ? 'selected' : ''}>PowerShell</option>
+              </select>
+              <label class="inline-check"><input type="checkbox" id="optDef" ${state.includeDefaults ? 'checked' : ''}/><span>${t('opt_include_defaults')}</span></label>
+              <label class="inline-check"><input type="checkbox" id="optKeys" ${state.includeKeyPlaceholders ? 'checked' : ''}/><span>${t('opt_include_keys')}</span></label>
+              <button type="button" class="btn btn-sm" id="btnCopyEnv">${t('btn_copy_env')}</button>
+            </div>
+          </div>
+          <div class="callout info" style="margin-top:0;margin-bottom:8px;">
+            <span>ℹ</span>
+            <span>${isOC ? t('oc_env_tip') : t('opencode_env_tip')}</span>
+          </div>
+          <div class="oc-env-box">
+            <pre class="code-pre">${envHighlighted}</pre>
+          </div>`;
+
+        document.getElementById('selEnvFmt').addEventListener('change', e => { state.envFormat = e.target.value; renderSyncedEnvPanel(); });
+        document.getElementById('optDef').addEventListener('change', e => { state.includeDefaults = e.target.checked; renderSyncedEnvPanel(); });
+        document.getElementById('optKeys').addEventListener('change', e => { state.includeKeyPlaceholders = e.target.checked; renderSyncedEnvPanel(); });
+        document.getElementById('btnCopyEnv').addEventListener('click', () => copyText(generateEnvText()));
+      }
+
+      function renderRightAndKPI() {
+        const { issues, pool } = validateAll();
+        const raw = generateRawOutput();
+
+        const bannerEl = document.getElementById('outputBanner');
+        if (state.outputTab === 'opencode' && state.opencodeVersion === 'v1') {
+          bannerEl.innerHTML = `<div class="callout warn" style="margin-top:0;margin-bottom:12px;"><span>!</span><span>${t('opencode_v1_warn')}</span></div>`;
+        } else if (state.outputTab === 'cli') {
+          bannerEl.innerHTML = `<div class="callout info" style="margin-top:0;margin-bottom:12px;"><span>ℹ</span><span>${t('cli_tip')}</span></div>`;
+        } else {
+          bannerEl.innerHTML = '';
+        }
+
+        document.getElementById('codeOutput').innerHTML = highlightCode(raw, state.outputTab);
+        renderSyncedEnvPanel();
+
+        const errCount = issues.filter(i => i.level === 'err').length;
+        const warnCount = issues.filter(i => i.level === 'warn').length;
+        const envCount = getModifiedEnvEntries(false).filter(e => !e.placeholder).length;
+
+        document.getElementById('kpiActiveCount').textContent = String(pool.active.length);
+        document.getElementById('kpiEnvCount').textContent = String(envCount);
+        const kpiIssue = document.getElementById('kpiIssueCount');
+        kpiIssue.textContent = String(issues.length);
+        kpiIssue.style.color = errCount > 0 ? 'var(--err)' : (warnCount > 0 ? 'var(--warn)' : 'var(--ok)');
+
+        const valBadges = document.getElementById('valBadges');
+        valBadges.innerHTML = '';
+        if (errCount > 0) valBadges.innerHTML += `<span class="badge err">${errCount} ERR</span>`;
+        if (warnCount > 0) valBadges.innerHTML += `<span class="badge exp">${warnCount} WARN</span>`;
+        if (issues.length === 0) valBadges.innerHTML += `<span class="badge free">OK</span>`;
+
+        const valList = document.getElementById('valList');
+        if (issues.length === 0) {
+          valList.innerHTML = `<li class="val-item ok"><span>✓</span><span>${t('all_clear')}</span></li>`;
+        } else {
+          valList.innerHTML = issues.map(i => `<li class="val-item ${i.level}"><span>${i.level === 'err' ? '✕' : '!'}</span><span>${escapeHtml(i.msg)}</span></li>`).join('');
+        }
+
+        const poolStrip = document.getElementById('activePoolStrip');
+        if (pool.active.length === 0) {
+          poolStrip.innerHTML = `<span class="badge err">EMPTY</span>`;
+        } else {
+          poolStrip.innerHTML = pool.active.map(id => {
+            const p = PROVIDER_MAP[id];
+            return `<span class="badge ${p && p.anon ? 'free' : ''} mono" style="text-transform:none;letter-spacing:0;">${id}</span>`;
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        applyTheme();
+        applyI18nStatic();
+        renderPresetButtons();
+        renderSourceSection();
+        renderRoutingSection();
+        renderProviderList();
+        renderOutputOptionsBar();
+        renderRightAndKPI();
+      }
+
+      /* =====================================================================
+         7. TOAST, CLIPBOARD, DOWNLOAD, PRESETS, IMPORT
+         ===================================================================== */
+      function showToast(msg) {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.innerHTML = `<span class="toast-bar"></span><span>${escapeHtml(msg)}</span>`;
+        stack.appendChild(el);
+        setTimeout(() => { el.remove(); }, 2600);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(t('toast_copied'))).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(t('toast_copied')); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function applyPreset(name) {
+        if (name === 'custom') {
+          state.activePreset = 'custom';
+          renderPresetButtons();
+          return;
+        }
+        if (name === 'reset') {
+          const { lang, theme, outputTab, opencodeVersion } = state;
+          state = defaultState();
+          state.lang = lang; state.theme = theme; state.outputTab = outputTab; state.opencodeVersion = opencodeVersion;
+          showToast(t('toast_reset'));
+          renderAll();
+          return;
+        }
+        state.activePreset = name;
+        state.envValues = {};
+        state.expanded = {};
+        if (name === 'zero_key') {
+          state.routing = 'random';
+          state.filterMode = 'enable';
+          state.enableList = ['osp-anysearch', 'osp-keenable', 'osp-youcom'];
+          state.disableList = [];
+          state.envValues['ANYSEARCH_FORMAT'] = 'json';
+          state.envValues['KEENABLE_MAX_RESULTS'] = 10;
+          state.expanded['osp-anysearch'] = true;
+          showToast(t('toast_preset') + t('preset_zero'));
+        } else if (name === 'china_dev') {
+          state.routing = 'random';
+          state.filterMode = 'enable';
+          state.enableList = ['osp-deepseek', 'osp-doubao', 'osp-bocha', 'osp-zhipu', 'osp-yuanbao', 'osp-moonshot-cn'];
+          state.disableList = [];
+          state.envValues['ZHIPU_ENGINE'] = 'search_pro';
+          state.envValues['DOUBAO_CONTENT'] = 'snippet';
+          state.envValues['DOUBAO_COUNT'] = 10;
+          state.expanded['osp-zhipu'] = true;
+          showToast(t('toast_preset') + t('preset_cn'));
+        } else if (name === 'global_research') {
+          state.routing = 'random';
+          state.filterMode = 'enable';
+          state.enableList = ['osp-brave', 'osp-perplexity', 'osp-kagi', 'osp-jina', 'osp-linkup'];
+          state.disableList = [];
+          state.envValues['PERPLEXITY_SEARCH_TYPE'] = 'web';
+          state.envValues['LINKUP_DEPTH'] = 'standard';
+          state.envValues['KAGI_LENS'] = 'Programming';
+          state.expanded['osp-perplexity'] = true;
+          showToast(t('toast_preset') + t('preset_global'));
+        }
+        renderAll();
+      }
+
+      function stripJsonComments(s) {
+        return s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+      }
+
+      function handleImport() {
+        const raw = document.getElementById('importTextarea').value.trim();
+        const errEl = document.getElementById('importError');
+        errEl.style.display = 'none';
+        try {
+          const parsed = JSON.parse(stripJsonComments(raw));
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON object');
+
+          // Case 1: full opencode.json(c)
+          if (parsed.websearch && 'provider' in parsed.websearch) {
+            const prov = parsed.websearch.provider;
+            if (prov === 'random') state.routing = 'random';
+            else if (prov === false) state.routing = 'false';
+            else if (typeof prov === 'string' && PROVIDER_MAP[prov]) {
+              state.routing = 'fixed';
+              state.fixedProvider = prov;
+            }
+          }
+
+          let targetOpts = null;
+          const pluginArr = Array.isArray(parsed.plugins) ? parsed.plugins : (Array.isArray(parsed.plugin) ? parsed.plugin : null);
+          if (pluginArr) {
+            if (Array.isArray(parsed.plugin) && !Array.isArray(parsed.plugins)) state.opencodeVersion = 'v1';
+            const entry = pluginArr.find(x =>
+              (typeof x === 'string' && (x.includes('opencode-search-plugin') || x.endsWith('.ts'))) ||
+              (Array.isArray(x) && typeof x[0] === 'string' && (x[0].includes('opencode-search-plugin') || x[0].endsWith('.ts'))) ||
+              (x && typeof x === 'object' && !Array.isArray(x) && typeof x.package === 'string' && (x.package.includes('opencode-search-plugin') || x.package.endsWith('.ts')))
+            );
+            if (typeof entry === 'string') {
+              parseSpecifier(entry);
+            } else if (Array.isArray(entry)) {
+              parseSpecifier(entry[0]);
+              if (entry[1] && typeof entry[1] === 'object') targetOpts = entry[1];
+            } else if (entry && typeof entry === 'object') {
+              parseSpecifier(entry.package);
+              if (entry.options && typeof entry.options === 'object') targetOpts = entry.options;
+            }
+          } else if (typeof parsed.package === 'string') {
+            parseSpecifier(parsed.package);
+            if (parsed.options && typeof parsed.options === 'object') targetOpts = parsed.options;
+          } else if (Array.isArray(parsed.enable) || Array.isArray(parsed.disable)) {
+            targetOpts = parsed;
+          }
+
+          if (targetOpts) {
+            const hasEn = Array.isArray(targetOpts.enable);
+            const hasDis = Array.isArray(targetOpts.disable);
+            state.enableList = hasEn ? targetOpts.enable.filter(id => PROVIDER_MAP[id]) : [];
+            state.disableList = hasDis ? targetOpts.disable.filter(id => PROVIDER_MAP[id]) : [];
+            if (hasEn && hasDis) state.filterMode = 'both';
+            else if (hasEn) state.filterMode = 'enable';
+            else if (hasDis) state.filterMode = 'disable';
+            else state.filterMode = 'none';
+          }
+
+          state.activePreset = 'custom';
+          document.getElementById('importModal').classList.remove('open');
+          showToast(t('toast_imported'));
+          renderAll();
+        } catch (e) {
+          errEl.textContent = (state.lang === 'zh' ? '解析失败：' : 'Parse error: ') + e.message;
+          errEl.style.display = 'block';
+        }
+      }
+
+      function parseSpecifier(spec) {
+        if (spec.startsWith('github:')) {
+          state.source = 'github';
+          const parts = spec.split('#');
+          state.ghTag = parts[1] || '';
+        } else if (spec.startsWith('./') || spec.startsWith('/') || spec.endsWith('.ts')) {
+          state.source = 'local';
+          state.localPath = spec;
+        } else {
+          state.source = 'npm';
+          const idx = spec.indexOf('@', 1);
+          state.npmVersion = idx > 0 ? spec.slice(idx + 1) : '';
+        }
+      }
+
+      /* =====================================================================
+         8. EVENT WIRING
+         ===================================================================== */
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('osp_cfg_theme', state.theme); } catch (e) {}
+        applyTheme();
+      });
+
+      document.getElementById('btnLang').addEventListener('click', () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        try { localStorage.setItem('osp_cfg_lang', state.lang); } catch (e) {}
+        renderAll();
+      });
+
+      document.getElementById('btnImport').addEventListener('click', () => {
+        document.getElementById('importError').style.display = 'none';
+        document.getElementById('importModal').classList.add('open');
+      });
+
+      document.getElementById('btnConfirmImport').addEventListener('click', handleImport);
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.close).classList.remove('open');
+        });
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', e => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      document.querySelectorAll('#mobileSwitch button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.view;
+          state.mobileView = v;
+          document.querySelectorAll('#mobileSwitch button').forEach(b => b.classList.toggle('active', b === btn));
+          const ws = document.getElementById('workspace');
+          ws.classList.toggle('view-config', v === 'config');
+          ws.classList.toggle('view-output', v === 'output');
+        });
+      });
+
+      document.querySelectorAll('#sourceRadios .radio-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.source = btn.dataset.source;
+          markCustomPreset();
+          renderSourceSection();
+          renderOutputOptionsBar();
+          renderRightAndKPI();
+        });
+      });
+
+      document.querySelectorAll('#routingRadios .radio-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.routing = btn.dataset.routing;
+          markCustomPreset();
+          renderRoutingSection();
+          renderRightAndKPI();
+        });
+      });
+
+      document.querySelectorAll('#filterModeRadios .radio-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterMode = btn.dataset.fmode;
+          markCustomPreset();
+          renderRoutingSection();
+          renderProviderList();
+          renderRightAndKPI();
+        });
+      });
+
+      document.getElementById('providerSearch').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderProviderList();
+      });
+
+      document.querySelectorAll('#categoryPills .btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderProviderList();
+        });
+      });
+
+      document.getElementById('btnSelectAllVisible').addEventListener('click', () => {
+        markCustomPreset();
+        const ids = getFilteredProviders().map(p => p.id);
+        if (state.filterMode === 'disable') {
+          state.disableList = Array.from(new Set([...state.disableList, ...ids]));
+        } else {
+          state.enableList = Array.from(new Set([...state.enableList, ...ids]));
+        }
+        renderRoutingSection();
+        renderProviderList();
+        renderRightAndKPI();
+      });
+
+      document.getElementById('btnClearAllVisible').addEventListener('click', () => {
+        markCustomPreset();
+        const idSet = new Set(getFilteredProviders().map(p => p.id));
+        if (state.filterMode === 'disable') {
+          state.disableList = state.disableList.filter(id => !idSet.has(id));
+        } else {
+          state.enableList = state.enableList.filter(id => !idSet.has(id));
+        }
+        renderRoutingSection();
+        renderProviderList();
+        renderRightAndKPI();
+      });
+
+      document.getElementById('btnCollapseAll').addEventListener('click', () => {
+        state.expanded = {};
+        renderProviderList();
+      });
+
+      // Delegated events inside Provider List
+      const listEl = document.getElementById('providerList');
+      listEl.addEventListener('click', e => {
+        const actEl = e.target.closest('[data-act]');
+        if (actEl) {
+          const act = actEl.dataset.act;
+          const id = actEl.dataset.id;
+          if (act === 'expand') {
+            state.expanded[id] = !state.expanded[id];
+            renderProviderList();
+            return;
+          }
+          if (act === 'reveal-key') {
+            state.keyReveal[id] = !state.keyReveal[id];
+            renderProviderList();
+            return;
+          }
+          if (act === 'reset-provider') {
+            const p = PROVIDER_MAP[id];
+            if (p) {
+              markCustomPreset();
+              delete state.apiKeys[id];
+              delete state.envValues[`${p.prefix}_CACHE_TTL`];
+              delete state.envValues[`${p.prefix}_TIMEOUT`];
+              p.fields.forEach(f => delete state.envValues[f.env]);
+              renderProviderList();
+              renderRightAndKPI();
+            }
+            return;
+          }
+        }
+        const boolBtn = e.target.closest('[data-type="bool"]');
+        if (boolBtn) {
+          markCustomPreset();
+          const env = boolBtn.dataset.env;
+          const cur = Boolean(state.envValues[env]);
+          state.envValues[env] = !cur;
+          renderProviderList();
+          renderRightAndKPI();
+        }
+      });
+
+      listEl.addEventListener('change', e => {
+        const target = e.target;
+        if (target.dataset.act === 'toggle-en') {
+          markCustomPreset();
+          const id = target.dataset.id;
+          if (target.checked) state.enableList = Array.from(new Set([...state.enableList, id]));
+          else state.enableList = state.enableList.filter(x => x !== id);
+          renderRoutingSection();
+          renderProviderList();
+          renderRightAndKPI();
+          return;
+        }
+        if (target.dataset.act === 'toggle-dis') {
+          markCustomPreset();
+          const id = target.dataset.id;
+          if (target.checked) state.disableList = Array.from(new Set([...state.disableList, id]));
+          else state.disableList = state.disableList.filter(x => x !== id);
+          renderRoutingSection();
+          renderProviderList();
+          renderRightAndKPI();
+          return;
+        }
+        if (target.dataset.env && target.dataset.type === 'select') {
+          markCustomPreset();
+          state.envValues[target.dataset.env] = target.value;
+          renderProviderList();
+          renderRightAndKPI();
+        }
+      });
+
+      listEl.addEventListener('input', e => {
+        const target = e.target;
+        if (target.dataset.key) {
+          markCustomPreset();
+          state.apiKeys[target.dataset.key] = target.value;
+          renderRightAndKPI();
+          return;
+        }
+        if (target.dataset.env && (target.dataset.type === 'number' || target.dataset.type === 'text')) {
+          markCustomPreset();
+          state.envValues[target.dataset.env] = target.value;
+          renderRightAndKPI();
+          // Update validation border inline without stealing focus
+          const { fieldMsgs } = validateAll();
+          const msg = fieldMsgs[target.dataset.env];
+          target.classList.toggle('is-error', Boolean(msg && msg.level === 'err'));
+          target.classList.toggle('is-warn', Boolean(msg && msg.level === 'warn'));
+        }
+      });
+
+      document.querySelectorAll('#outputTabs .output-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.outputTab = btn.dataset.tab;
+          document.querySelectorAll('#outputTabs .output-tab').forEach(b => b.classList.toggle('active', b === btn));
+          renderOutputOptionsBar();
+          renderRightAndKPI();
+        });
+      });
+
+      document.getElementById('btnCopy').addEventListener('click', () => copyText(generateRawOutput()));
+
+      // Initialize
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
