@@ -7,16 +7,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-D97757.svg?style=flat-square)](./LICENSE)
 [![Zero Build](https://img.shields.io/badge/Build-Single%20HTML%20File-5F5950.svg?style=flat-square)](./index.html)
 
-**A visual, zero-dependency web configurator for [guotree/opencode-search-plugin](https://github.com/guotree/opencode-search-plugin) (v4.8.0).**  
-Click options on the left, catch mistakes with real-time validation, and copy ready-to-paste configs on the right for **OpenChamber**, **OpenCode (V1 & V2)**, or the **CLI**.
+A zero-dependency visual configurator for **[guotree/opencode-search-plugin](https://github.com/guotree/opencode-search-plugin)** (`v4.8.0`).
 
-> **Live Online Configurator:** **[https://lilixxs.github.io/opencode-search-plugin-configurator/](https://lilixxs.github.io/opencode-search-plugin-configurator/)**
+Pick providers and options on the left, catch configuration mistakes in real time, and copy ready-to-paste output on the right for **OpenChamber**, **OpenCode (V1 & V2)**, or the **CLI**.
+
+> **Live Demo:** **[https://lilixxs.github.io/opencode-search-plugin-configurator/](https://lilixxs.github.io/opencode-search-plugin-configurator/)**
 
 ![opencode-search-plugin-configurator English UI preview](./assets/preview-en.png)
 
 ---
 
-## Quick Start (3 Steps)
+## Quick Start
 
 ```mermaid
 flowchart LR
@@ -24,41 +25,86 @@ flowchart LR
     B --> C["3. Copy & Paste<br/>(OpenChamber / OpenCode / CLI)"]
 ```
 
-1. **Use Online**: Open **[GitHub Pages](https://lilixxs.github.io/opencode-search-plugin-configurator/)** directly in your browser.
-2. **Use Locally**: Download `index.html` and double-click it — no Node.js, no bundler, no install needed.
-3. **Edit Existing Config**: Click **Import JSON** in the top-right to paste an existing `opencode.json(c)`, OpenChamber `{ package, options }`, or raw `{ enable, disable }` block and continue editing visually.
+1. **Use Online** — Open **[GitHub Pages](https://lilixxs.github.io/opencode-search-plugin-configurator/)** directly in any modern browser.
+2. **Use Offline** — Download `index.html` and double-click it; no Node.js, bundler, or install required.
+3. **Import Existing Config** — Click **Import JSON** in the top bar to load an existing `opencode.json(c)`, OpenChamber `{ package, options }` entry, or raw `{ enable, disable }` block and continue editing visually.
 
 ---
 
-## Features at a Glance
+## Features
 
-### Left Panel — Visual Configuration Builder
+### Smart Presets
 
-| Section | What It Does |
-| :--- | :--- |
-| **Smart Presets** | One-click starter profiles: **Zero-Key Starter** (`osp-anysearch`, `osp-keenable`, `osp-youcom`), **China Dev Stack**, **Global Research**, and **Reset**. Any manual change automatically switches the badge to **Custom**. |
-| **01 · Source & Version Pinning** | Choose **npm** (recommended immutable package), **GitHub** (`github:guotree/opencode-search-plugin`), or **Local File** (standalone `.ts` path). Supports version/tag pinning (`@4.8.0` / `#v4.8.0`) and links straight to the upstream repo. |
-| **02 · Search Routing** | Configure `websearch.provider`: `random` (session-scoped with automatic HTTP 429 fallback), **Fixed Provider** (pin one `osp-*` ID), `false` (disable web search), or **Omit Field** (keep host prompt). |
-| **03 · Provider Pool (25 Services)** | Filter all 25 `osp-*` providers with **No Filter**, **Blacklist (`disable`)**, **Whitelist (`enable`)**, or **Combined (`enable - disable`, where `disable` wins on overlap)**. Includes keyword search, category pills (**All 25**, **No-Key 3**, **API Key 22**, **Experimental 2**, **Modified**), and bulk select/clear actions. |
-| **Per-Provider Env Vars & Keys** | Click any provider row to expand its dedicated parameters: optional/required API key (`OSP_*_API_KEY` with show/hide toggle), provider-specific options (counts, depth, engine, freshness, region, lens, truncation caps), and common `<PREFIX>_CACHE_TTL` (default `600000` ms) / `<PREFIX>_TIMEOUT` (default `25000` ms, `60000` ms for Jina full-page mode). |
+Start from a curated template instead of building from scratch:
 
-### Right Panel — Live Output & Real-Time Validation
+- **Zero-Key Starter**: Enables the 3 anonymous providers (`osp-anysearch`, `osp-keenable`, `osp-youcom`) in `random` mode.
+- **China Dev Stack**: Pre-selects DeepSeek, Doubao, Bocha, Zhipu, Yuanbao, and Moonshot CN with practical defaults.
+- **Global Research**: Pre-selects Brave, Perplexity, Kagi, Jina, and Linkup for deep web search.
+- **Auto-Custom Tracking**: Any manual tweak after choosing a preset automatically switches the preset badge to **Custom**; click **Reset** anytime to restore defaults.
 
-| Tab / Area | What You Get |
-| :--- | :--- |
-| **OpenChamber** | Defaults to **options-only** JSON (ready to paste straight into OpenChamber's plugin options field; uncheck for `{ package, options }`). Below it, a **synced Environment Variables panel** generates `.env` / `bash` / `PowerShell` exports with an OpenChamber General Settings tip and its own Copy button. |
-| **OpenCode (V2 & V1)** | Switch seamlessly between **OpenCode V2** (`plugins` array with `{ package, options }` objects) and **OpenCode V1** (`plugin` array with `[package, options]` tuples + compatibility notice). Includes optional JSONC comments and the synced Environment Variables panel below. |
-| **CLI** | Standalone terminal commands (`opencode plugin add / check / update / list / remove`, `opencode api get "/api/websearch/provider"`, or local `.ts` directory instructions), independent of config file tabs. |
-| **Live Validation Dock** | Continuously checks for empty pools, `enable`/`disable` overlaps, excluded pinned providers, invalid SemVer/paths, out-of-range integers, malformed regex patterns, and provider-specific caveats (e.g., `KAGI_LENS` overriding `KAGI_RECENT`, `PERPLEXITY_MAX_RESULTS > 20` requiring `search_type=people`, `ZHIPU_ENGINE` count rounding, `YUANBAO_SITE` 5-domain cap, `ANYSEARCH_TAG` param warnings). |
+### 01 · Source & Version Pinning
 
-### UI & Experience
+Control how OpenCode resolves the plugin package:
 
-- **Swiss International Style × Claude Code Palette**: Sharp `0px` corners, `1px` grid lines, warm parchment Light mode (`#FAF8F5`) and charcoal Dark mode (`#191817`) with terracotta (`#D97757`) accents.
-- **Bilingual & Responsive**: Instant **English / 简体中文** switching, Light/Dark mode persistence, desktop split-screen, and mobile/tablet view switcher.
+- **npm (Recommended)**: Generates immutable package specifiers with optional SemVer pinning (e.g., `opencode-search-plugin@4.8.0`).
+- **GitHub**: Targets `github:guotree/opencode-search-plugin` with optional Git tag pinning (e.g., `#v4.8.0`).
+- **Local File**: Points to a standalone `.ts` plugin file path (e.g., `./plugins/brave-search.ts`).
+- **Upstream Link**: Direct shortcut to the original `guotree/opencode-search-plugin` repository in the section header.
+
+### 02 · Search Routing (`websearch.provider`)
+
+Skip the first-search prompt and control fallback behavior:
+
+- **`random`**: Picks an available provider per session and automatically fails over on HTTP `429` rate limits.
+- **Fixed Provider**: Pins a single `osp-*` provider ID (no automatic fallback on failure).
+- **`false`**: Completely disables web search.
+- **Omit Field**: Leaves `websearch.provider` unset so the host uses its default interactive prompt.
+
+### 03 · Provider Pool & Per-Service Parameters
+
+Manage all **25** `osp-*` providers in one searchable list:
+
+- **Four Filter Modes**: Switch between **No Filter**, **Blacklist (`disable`)**, **Whitelist (`enable`)**, and **Combined (`enable - disable`)** where `disable` takes precedence on overlap.
+- **Quick Search & Category Filters**: Filter by name, ID, or env var, or narrow by **All (25)**, **No-Key (3)**, **API Key (22)**, **Experimental (2)**, and **Modified**, with bulk select/clear buttons.
+- **Expandable Parameter Drawers**: Click any provider row to configure:
+  - **API Key** (`OSP_*_API_KEY`) with show/hide masking toggle.
+  - **Provider-Specific Options**: Result counts, search depth, engine tier, freshness/time range, region/language, Kagi Lens, domain filters, and truncation caps (`*_CONTENT_CHARS`).
+  - **Common Controls**: `<PREFIX>_CACHE_TTL` (default `600000` ms) and `<PREFIX>_TIMEOUT` (default `25000` ms; `60000` ms when `JINA_INCLUDE_CONTENT=true`).
+
+### Right Panel — Live Output Modes
+
+Every change on the left updates the right panel immediately:
+
+- **OpenChamber**:
+  - Defaults to **options-only** JSON so you can paste directly into OpenChamber's plugin options field (uncheck to include `{ package, options }`).
+  - Displays a **synced Environment Variables panel** right below with `.env` / `bash` / `PowerShell` formats, a dedicated Copy button, and a reminder to add env vars in OpenChamber's General Settings UI.
+- **OpenCode (V2 & V1)**:
+  - Toggle between **V2** (`plugins` array with `{ package, options }` objects) and **V1** (`plugin` array with `[package, options]` tuples plus a V2 plugin API compatibility notice).
+  - Supports optional JSONC comments and shows the synced Environment Variables panel underneath.
+- **CLI**:
+  - Independent terminal command set (`opencode plugin add / check / update / list / remove`, `opencode api get "/api/websearch/provider"`, or local `.ts` directory copy instructions).
+
+### Real-Time Validation Engine
+
+The bottom validation dock continuously verifies your setup and previews the effective active pool:
+
+- **Pool & Routing Checks**: Flags empty active pools, `enable`/`disable` overlaps, excluded pinned providers, and experimental Coding Plan notices.
+- **Format & Range Checks**: Validates SemVer strings, local file paths, integer min/max bounds, ISO country codes, and freshness regexes.
+- **Cross-Field Rules**:
+  - Warns when `KAGI_LENS` causes `KAGI_RECENT` to be ignored.
+  - Enforces `PERPLEXITY_MAX_RESULTS <= 20` unless `PERPLEXITY_SEARCH_TYPE=people` (up to `50`).
+  - Notes `ZHIPU_COUNT` rounding/omission for `search_pro_sogou` and `search_pro_quark`.
+  - Validates `YUANBAO_SITE` (no `http(s)://` prefix, max 5 excluded domains) and warns on `ANYSEARCH_TAG` values requiring extra params (`code.doc`, `finance.*`).
+  - Suggests raising `JINA_TIMEOUT` to `60000` ms when `JINA_INCLUDE_CONTENT` is enabled.
+
+### Interface & Experience
+
+- **Swiss International Style × Claude Code Palette**: Sharp `0px` corners, `1px` structural grid lines, warm parchment Light mode (`#FAF8F5`) and charcoal Dark mode (`#191817`) with terracotta (`#D97757`) accents.
+- **Bilingual & Responsive**: Instant **English / 简体中文** toggle, persistent Light/Dark theme, desktop sticky split-screen, and mobile/tablet tab switcher.
 
 ---
 
-## Supported Providers (v4.8.0)
+## Supported Providers (`v4.8.0`)
 
 - **No-Key / Free Anonymous Tier (3)**: `osp-anysearch`, `osp-keenable`, `osp-youcom`
 - **API Key Required (20)**: `osp-bocha`, `osp-brave`, `osp-context-dev`, `osp-deepseek`, `osp-doubao`, `osp-jina`, `osp-kagi`, `osp-linkup`, `osp-metaso`, `osp-moonshot`, `osp-moonshot-cn`, `osp-ollama`, `osp-perplexity`, `osp-querit`, `osp-serpapi`, `osp-serper`, `osp-stepfun`, `osp-yuanbao`, `osp-zai`, `osp-zhipu`
