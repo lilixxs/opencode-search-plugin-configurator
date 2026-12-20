@@ -13,6 +13,8 @@
 
 > **在线地址：** [**https://lilixxs.github.io/opencode-search-plugin-configurator/**](https://lilixxs.github.io/opencode-search-plugin-configurator/)
 
+![opencode-search-plugin-configurator 中文界面预览](./assets/preview-zh.png)
+
 ## 3 步快速上手
 
 ```mermaid

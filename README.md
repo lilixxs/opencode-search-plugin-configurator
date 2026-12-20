@@ -12,7 +12,7 @@ Click options on the left, catch mistakes with real-time validation, and copy re
 
 > **Live Online Configurator:** **[https://lilixxs.github.io/opencode-search-plugin-configurator/](https://lilixxs.github.io/opencode-search-plugin-configurator/)**
 
-![opencode-search-plugin-configurator English UI preview](./preview.jpg)
+![opencode-search-plugin-configurator English UI preview](./assets/preview-en.png)
 
 ---
 
