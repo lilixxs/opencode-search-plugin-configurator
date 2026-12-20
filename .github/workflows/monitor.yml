@@ -1,0 +1,250 @@
+name: Weekly Link & Upstream Monitor
+
+on:
+  schedule:
+    # Run every Monday at 02:00 UTC (10:00 Beijing Time)
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. External URL & Provider Link Health Check (HTML + inline JS + READMEs)
+  # ---------------------------------------------------------------------------
+  link-check:
+    name: Check External URLs (lychee)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract inline JS URLs from index.html
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          # Capture all http(s) URLs in HTML and inline <script> definitions
+          raw_urls = re.findall(r"https?://[^\s'\"`<>)}\]]+", html)
+
+          cleaned = set()
+          for u in raw_urls:
+              # Skip JS template literals or placeholder tokens
+              if "${" in u or "{{" in u:
+                  continue
+              # Strip trailing punctuation occasionally attached in text/comments
+              u = u.rstrip(".,;:)")
+              # Skip SVG XML namespaces and base doc prefixes concatenated at runtime
+              if u.endswith("#") or u.startswith("http://www.w3.org/"):
+                  continue
+              cleaned.add(u)
+
+          # Also reconstruct full provider doc URLs from README.md#<docSlug>
+          doc_slugs = re.findall(r"docSlug:\s*'([^']+)'", html)
+          for slug in doc_slugs:
+              cleaned.add(f"https://github.com/guotree/opencode-search-plugin/blob/main/README.md#{slug}")
+
+          out = Path("/tmp/extracted-urls.txt")
+          out.write_text("\n".join(sorted(cleaned)) + "\n", encoding="utf-8")
+          print(f"Extracted {len(cleaned)} unique URLs from index.html")
+          PY
+
+      - name: Run lychee link checker
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          fail: false
+          format: markdown
+          output: /tmp/lychee-report.md
+          jobSummary: true
+          # Scan READMEs, index.html, and all extracted JS URLs.
+          # Note: Some provider consoles block automated bots with 403/429;
+          # adjust --accept or add --exclude if a specific site causes false positives.
+          args: >-
+            --verbose
+            --no-progress
+            --max-retries 2
+            --timeout 20
+            --user-agent "Mozilla/5.0 (compatible; LinkChecker/1.0)"
+            --exclude "^https://api\.github\.com/"
+            README.md README.zh-CN.md index.html /tmp/extracted-urls.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create or update Issue when broken links are found
+        if: steps.lychee.outputs.exit_code != '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reportPath = '/tmp/lychee-report.md';
+            const report = fs.existsSync(reportPath)
+              ? fs.readFileSync(reportPath, 'utf8')
+              : 'Lychee exited with errors, but no report file was generated.';
+
+            const label = 'link-check';
+            const title = '[Monitor] External link check failed';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `Automated weekly link check detected broken or unreachable external URLs in \`index.html\` / \`README*.md\`.`,
+              '',
+              `- **Workflow run**: ${runUrl}`,
+              `- **Checked at**: ${new Date().toISOString()}`,
+              '',
+              '---',
+              '',
+              report
+            ].join('\n');
+
+            // Ensure label exists
+            try {
+              await github.rest.issues.getLabel({ ...context.repo, name: label });
+            } catch {
+              await github.rest.issues.createLabel({
+                ...context.repo,
+                name: label,
+                color: 'D97757',
+                description: 'Automated external link health monitor'
+              });
+            }
+
+            // Update existing open issue instead of creating duplicates
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              ...context.repo,
+              state: 'open',
+              labels: label,
+              per_page: 20
+            });
+
+            const existing = openIssues.find(i => i.title === title);
+            if (existing) {
+              await github.rest.issues.update({
+                ...context.repo,
+                issue_number: existing.number,
+                body
+              });
+              core.info(`Updated existing link-check issue #${existing.number}`);
+            } else {
+              const created = await github.rest.issues.create({
+                ...context.repo,
+                title,
+                body,
+                labels: [label]
+              });
+              core.info(`Created link-check issue #${created.data.number}`);
+            }
+
+  # ---------------------------------------------------------------------------
+  # 2. Upstream Version Monitor (opencode-search-plugin / OpenCode / OpenChamber)
+  # ---------------------------------------------------------------------------
+  upstream-releases:
+    name: Check Upstream Releases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check npm & GitHub releases and open Issue on new version
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const label = 'upstream-update';
+
+            // Ensure label exists
+            try {
+              await github.rest.issues.getLabel({ ...context.repo, name: label });
+            } catch {
+              await github.rest.issues.createLabel({
+                ...context.repo,
+                name: label,
+                color: '0E8A16',
+                description: 'Automated upstream release monitor'
+              });
+            }
+
+            async function getLatestNpm(pkg) {
+              const res = await fetch(`https://registry.npmjs.org/${pkg}/latest`);
+              if (!res.ok) throw new Error(`npm ${pkg} HTTP ${res.status}`);
+              const data = await res.json();
+              return {
+                name: pkg,
+                version: `v${data.version}`,
+                url: `https://www.npmjs.com/package/${pkg}/v/${data.version}`,
+                source: 'npm'
+              };
+            }
+
+            async function getLatestGhRelease(owner, repo) {
+              try {
+                const { data } = await github.rest.repos.getLatestRelease({ owner, repo });
+                return {
+                  name: `${owner}/${repo}`,
+                  version: data.tag_name,
+                  url: data.html_url,
+                  publishedAt: data.published_at || '',
+                  source: 'GitHub Release'
+                };
+              } catch (err) {
+                // Fallback to latest tag if repo has no formal GitHub Releases
+                const { data: tags } = await github.rest.repos.listTags({ owner, repo, per_page: 1 });
+                if (!tags.length) throw err;
+                return {
+                  name: `${owner}/${repo}`,
+                  version: tags[0].name,
+                  url: `https://github.com/${owner}/${repo}/releases/tag/${tags[0].name}`,
+                  publishedAt: '',
+                  source: 'GitHub Tag'
+                };
+              }
+            }
+
+            const targets = [
+              () => getLatestNpm('opencode-search-plugin'),
+              () => getLatestGhRelease('anomalyco', 'opencode'),
+              () => getLatestGhRelease('openchamber', 'openchamber')
+            ];
+
+            // Fetch all existing issues (open & closed) with this label to avoid duplicate alerts
+            const existingIssues = await github.paginate(github.rest.issues.listForRepo, {
+              ...context.repo,
+              state: 'all',
+              labels: label,
+              per_page: 100
+            });
+            const knownTitles = new Set(existingIssues.map(i => i.title));
+
+            for (const check of targets) {
+              try {
+                const info = await check();
+                const issueTitle = `[Upstream] ${info.name} ${info.version}`;
+                if (knownTitles.has(issueTitle)) {
+                  core.info(`Already tracked: ${issueTitle}`);
+                  continue;
+                }
+
+                const body = [
+                  `Detected a new upstream release for **${info.name}**:`,
+                  '',
+                  `- **Version**: \`${info.version}\``,
+                  `- **Source**: ${info.source}`,
+                  info.publishedAt ? `- **Published**: ${info.publishedAt}` : null,
+                  `- **Link**: ${info.url}`,
+                  '',
+                  '### Suggested Review Checklist',
+                  '- [ ] Check for new or renamed providers, options, or environment variables',
+                  '- [ ] Verify OpenCode / OpenChamber configuration schema compatibility',
+                  '- [ ] Update `index.html` and `README*.md` if needed'
+                ].filter(Boolean).join('\n');
+
+                const created = await github.rest.issues.create({
+                  ...context.repo,
+                  title: issueTitle,
+                  body,
+                  labels: [label]
+                });
+                core.info(`Created upstream issue #${created.data.number}: ${issueTitle}`);
+              } catch (e) {
+                core.warning(`Failed to check upstream target: ${e.message}`);
+              }
+            }
